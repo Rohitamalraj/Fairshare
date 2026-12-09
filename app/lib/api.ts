@@ -1,0 +1,56 @@
+// Backend client. The app never talks to CoinGecko or Jupiter directly (no keys in the APK).
+// Dev: `adb reverse tcp:8787 tcp:8787` makes localhost reach the backend on the host PC.
+export const API_BASE = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://localhost:8787'
+
+export type BrandHit = { brand: string; rwaId: string; ticker: string; tokens: number }
+
+export type TokenStatus = 'BEST' | 'OK' | 'COSTLY' | 'TRAP' | 'NO_ROUTE' | 'QUOTE_UNAVAILABLE'
+export type TokenRow = {
+  issuer: string
+  symbol: string
+  mint: string
+  coinId: string
+  price: number | null
+  priceAt: number | null
+  impactPct: number | null
+  route: string[]
+  liquidityUsd: number | null
+  poolCount: number
+  driftPct: number | null
+  dividendStyle: string
+  status: TokenStatus
+}
+export type Verdict = {
+  rwaId: string
+  brand: string
+  ticker: string
+  amountUsd: number
+  marketStatus: 'OPEN' | 'PRE_POST' | 'CLOSED_OVERNIGHT' | 'WEEKEND' | 'HOLIDAY'
+  reopensAt: string | null
+  tokens: TokenRow[]
+  verdict: { level: 'FAIR' | 'CAUTION' | 'AVOID'; text: string; recommendedMint: string | null; warnings: string[] }
+  asOf: string
+  stale: boolean
+  attribution: string
+}
+
+async function get<T>(path: string): Promise<T> {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 60_000)
+  try {
+    const r = await fetch(API_BASE + path, { signal: ctrl.signal })
+    const body = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(body.error ?? `Server error ${r.status}`)
+    return body as T
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw new Error('The server took too long. Try again.')
+    throw e
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+export const api = {
+  searchBrands: (q: string) => get<BrandHit[]>(`/brands/search?q=${encodeURIComponent(q)}`),
+  verdict: (rwaId: string, amountUsd: number) => get<Verdict>(`/verdict/${encodeURIComponent(rwaId)}?amountUsd=${amountUsd}`),
+}

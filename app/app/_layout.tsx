@@ -8,6 +8,7 @@ export default function RootLayout() {
     <AppProviders>
       <Stack>
         <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="verdict/[rwaId]" options={{ title: 'Verdict', headerBackTitle: 'Back' }} />
       </Stack>
       <StatusBar style="auto" />
     </AppProviders>
