@@ -58,7 +58,7 @@ export type SnapResult = {
 /** Upload a JPEG as base64 JSON (Expo's fetch does not support RN-style { uri } multipart parts). */
 async function snap(base64Jpeg: string, mode: 'product' | 'receipt'): Promise<SnapResult> {
   const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), 45_000)
+  const timer = setTimeout(() => ctrl.abort(), 55_000)
   try {
     const r = await fetch(`${API_BASE}/snap?mode=${mode}`, {
       method: 'POST',

@@ -44,7 +44,7 @@ app.post('/snap', bodyLimit({ maxSize: 3 * 1024 * 1024, onError: (c) => c.json({
   const started = Date.now()
   try {
     const detected = await detectBrands(img.bytes, img.type, mode)
-    console.log(`snap: ${Math.round(img.bytes.length / 1024)} KB ${img.type}, vision ${Date.now() - started} ms`)
+    console.log(`snap: ${Math.round(img.bytes.length / 1024)} KB ${img.type}, vision ${Date.now() - started} ms via ${detected.provider}`)
     const seen = new Set<string>()
     const candidates = []
     const unmatched = []
