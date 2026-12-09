@@ -1,7 +1,9 @@
 import { serve } from '@hono/node-server'
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { logger } from 'hono/logger'
-import { searchBrands, verdict } from './services/fairEngine.js'
+import { bodyLimit } from 'hono/body-limit'
+import { matchBrand, searchBrands, verdict } from './services/fairEngine.js'
+import { detectBrands, visionConfigured } from './services/vision.js'
 
 const app = new Hono()
 app.use(logger())
@@ -9,6 +11,57 @@ app.use(logger())
 app.get('/health', (c) => c.json({ ok: true, version: '0.2.0' }))
 
 app.get('/brands/search', (c) => c.json(searchBrands(c.req.query('q') ?? '')))
+
+// Photo → brand candidates, query mode=product|receipt. Image (JPEG/PNG/WebP, ≤ 2 MB) as either
+// JSON { imageBase64, mimeType } (used by the app) or multipart field "image" (used by scripts).
+// The image is held in memory only for the vision call; only matched brand names are logged.
+const MAX_IMAGE = 2 * 1024 * 1024
+const IMAGE_TYPES = /^image\/(jpeg|png|webp)$/
+async function readImage(c: Context): Promise<{ bytes: Uint8Array; type: string } | { error: string; status: 400 | 413 | 415 }> {
+  if ((c.req.header('content-type') ?? '').includes('application/json')) {
+    const body = (await c.req.json().catch(() => null)) as { imageBase64?: unknown; mimeType?: unknown } | null
+    if (typeof body?.imageBase64 !== 'string') return { error: 'send { imageBase64, mimeType }', status: 400 }
+    const type = String(body.mimeType ?? 'image/jpeg')
+    if (!IMAGE_TYPES.test(type)) return { error: 'image must be JPEG, PNG or WebP', status: 415 }
+    const bytes = new Uint8Array(Buffer.from(body.imageBase64, 'base64'))
+    if (bytes.length === 0) return { error: 'empty image', status: 400 }
+    if (bytes.length > MAX_IMAGE) return { error: 'image too large (max 2 MB)', status: 413 }
+    return { bytes, type }
+  }
+  const form = await c.req.parseBody().catch(() => null)
+  const file = form?.image
+  if (!(file instanceof File)) return { error: 'send the photo as multipart field "image"', status: 400 }
+  if (!IMAGE_TYPES.test(file.type)) return { error: 'image must be JPEG, PNG or WebP', status: 415 }
+  return { bytes: new Uint8Array(await file.arrayBuffer()), type: file.type }
+}
+
+// body cap ~3 MB: a 2 MB image grows by a third when base64-encoded
+app.post('/snap', bodyLimit({ maxSize: 3 * 1024 * 1024, onError: (c) => c.json({ error: 'image too large (max 2 MB)' }, 413) }), async (c) => {
+  if (!visionConfigured()) return c.json({ error: 'camera search is not configured on this server' }, 503)
+  const mode = c.req.query('mode') === 'receipt' ? 'receipt' : 'product'
+  const img = await readImage(c)
+  if ('error' in img) return c.json({ error: img.error }, img.status)
+  const started = Date.now()
+  try {
+    const detected = await detectBrands(img.bytes, img.type, mode)
+    console.log(`snap: ${Math.round(img.bytes.length / 1024)} KB ${img.type}, vision ${Date.now() - started} ms`)
+    const seen = new Set<string>()
+    const candidates = []
+    const unmatched = []
+    for (const d of detected) {
+      const m = matchBrand(d.name)
+      if (!m) { unmatched.push(d.name); continue }
+      if (seen.has(m.rwaId)) continue
+      seen.add(m.rwaId)
+      candidates.push({ ...m, detected: d.name, confidence: d.confidence })
+    }
+    console.log(`snap(${mode}): ${candidates.map((x) => x.brand).join(', ') || 'no match'}${unmatched.length ? ` | unmatched: ${unmatched.join(', ')}` : ''}`)
+    return c.json({ candidates, unmatched })
+  } catch (e) {
+    console.error(`snap failed after ${Date.now() - started} ms (${Math.round(img.bytes.length / 1024)} KB ${img.type}):`, (e as Error).message)
+    return c.json({ error: 'could not analyse the photo, try again or search instead' }, 502)
+  }
+})
 
 app.get('/verdict/:rwaId', async (c) => {
   const amountUsd = Number(c.req.query('amountUsd') ?? 5)

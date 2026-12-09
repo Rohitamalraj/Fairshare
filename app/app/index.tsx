@@ -28,6 +28,14 @@ export default function HomeScreen() {
       <Text style={s.title}>Fairshare</Text>
       <Text style={s.subtitle}>Own the brands you use, never at the markup.</Text>
 
+      <Pressable style={s.snap} onPress={() => router.push('/snap')} accessibilityLabel="Snap a product">
+        <Text style={s.snapIcon}>◎</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={s.snapTitle}>Snap what you use</Text>
+          <Text style={s.snapSub}>Point at a product, logo or receipt</Text>
+        </View>
+      </Pressable>
+
       <TextInput
         value={q}
         onChangeText={setQ}
@@ -82,6 +90,10 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 16, gap: 12 },
   title: { fontSize: 28, fontWeight: '800', color: colors.text, marginTop: 12 },
   subtitle: { color: colors.muted, marginTop: -6 },
+  snap: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.primary, borderRadius: 16, padding: 18 },
+  snapIcon: { color: '#fff', fontSize: 34 },
+  snapTitle: { color: '#fff', fontSize: 18, fontWeight: '800' },
+  snapSub: { color: 'rgba(255,255,255,0.85)' },
   input: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },

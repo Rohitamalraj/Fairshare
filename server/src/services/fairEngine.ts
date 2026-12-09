@@ -1,4 +1,4 @@
-﻿// Fair-price engine v2 ("which token, how much"). See brief Â§13, revised after T4 (9 Dec 2026):
+﻿// Fair-price engine v2 ("which token, how much"). See brief section 13, revised after T4 (9 Dec 2026):
 // weekend drift is direction-random, so timing is informational; the real cost difference is between issuers' tokens.
 import { readFileSync } from 'node:fs'
 import { ATTRIBUTION, cg } from './coingecko.js'
@@ -105,10 +105,40 @@ export async function verdict(rwaId: string, amountUsd: number, opts: Partial<ty
   }
 }
 
+const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9&' ]+/g, ' ').replace(/\s+/g, ' ').trim()
+const hasWord = (text: string, word: string) => ` ${text} `.includes(` ${word} `)
+
+/** How well a query matches a brand: 3 exact alias, 2 alias starts with query (typing), 1 alias appears as whole words in query. */
+function matchScore(b: Brand, q: string) {
+  let best = 0
+  for (const raw of b.aliases) {
+    const a = norm(raw)
+    if (a === q) return 3
+    if (q.length >= 2 && a.startsWith(q)) best = Math.max(best, 2)
+    else if (a.length >= 3 && hasWord(q, a)) best = Math.max(best, 1) // e.g. "coca cola bottle" → coca cola; ignores 1–2 letter tickers
+  }
+  return best
+}
+
+const brandHit = (b: Brand) => ({ brand: b.brand, rwaId: b.rwaId, ticker: b.ticker, tokens: b.tokens.length })
+
 export function searchBrands(q: string) {
-  const s = q.trim().toLowerCase()
+  const s = norm(q)
   if (!s) return []
   return brands
-    .filter((b) => b.aliases.some((a) => a.includes(s) || s.includes(a)))
-    .map((b) => ({ brand: b.brand, rwaId: b.rwaId, ticker: b.ticker, tokens: b.tokens.length }))
+    .map((b) => ({ b, score: matchScore(b, s) }))
+    .filter((x) => x.score > 0)
+    .sort((x, y) => y.score - x.score)
+    .map((x) => brandHit(x.b))
+}
+
+/** Best brand for a name the vision model returned (exact or whole-word alias only; no prefix guessing). */
+export function matchBrand(name: string) {
+  const s = norm(name)
+  let best: { b: Brand; score: number } | null = null
+  for (const b of brands) {
+    const score = matchScore(b, s)
+    if (score === 3 || score === 1) if (!best || score > best.score) best = { b, score }
+  }
+  return best ? brandHit(best.b) : null
 }

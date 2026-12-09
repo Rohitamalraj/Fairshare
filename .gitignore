@@ -24,3 +24,6 @@ scripts/out/
 # misc
 .DS_Store
 *.log
+
+# local test photos (personal)
+test-photos/

@@ -50,7 +50,35 @@ async function get<T>(path: string): Promise<T> {
   }
 }
 
+export type SnapResult = {
+  candidates: (BrandHit & { detected: string; confidence: number })[]
+  unmatched: string[]
+}
+
+/** Upload a JPEG as base64 JSON (Expo's fetch does not support RN-style { uri } multipart parts). */
+async function snap(base64Jpeg: string, mode: 'product' | 'receipt'): Promise<SnapResult> {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 45_000)
+  try {
+    const r = await fetch(`${API_BASE}/snap?mode=${mode}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ imageBase64: base64Jpeg, mimeType: 'image/jpeg' }),
+      signal: ctrl.signal,
+    })
+    const body = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(body.error ?? `Server error ${r.status}`)
+    return body as SnapResult
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw new Error('Recognition took too long. Try again.')
+    throw e
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export const api = {
+  snap,
   searchBrands: (q: string) => get<BrandHit[]>(`/brands/search?q=${encodeURIComponent(q)}`),
   verdict: (rwaId: string, amountUsd: number) => get<Verdict>(`/verdict/${encodeURIComponent(rwaId)}?amountUsd=${amountUsd}`),
 }
