@@ -6,6 +6,7 @@ import { matchBrand, searchBrands, verdict } from './services/fairEngine.js'
 import { detectBrands, visionConfigured } from './services/vision.js'
 import { confirmOrder, OrderError, prepareSwap } from './services/orders.js'
 import { brandProof, marketProof } from './services/proof.js'
+import { market, tokenLogos as tokenLogos_ } from './services/market.js'
 import { BasketError, getBasket, getHistory, removeItem, upsertItem } from './services/basket.js'
 
 const app = new Hono()
@@ -118,6 +119,17 @@ app.delete('/basket', async (c) => {
   const body: any = await c.req.json().catch(() => ({}))
   return sip(c, () => removeItem(body))
 })
+// Market overview: logos, prices, 24 h change and 7-day sparklines for every brand (one cached CoinGecko call).
+app.get('/market', async (c) => {
+  try {
+    const [m, tokenLogos] = await Promise.all([market(), tokenLogos_()])
+    return c.json({ ...m, tokenLogos })
+  } catch (e) {
+    console.error('market failed:', (e as Error).message)
+    return c.json({ error: 'market data unavailable, try again' }, 503)
+  }
+})
+
 // "Saved by Fairshare": cost of the wrong token vs Fairshare's pick, per brand and market-wide.
 app.get('/proof', (c) => c.json(marketProof()))
 app.get('/proof/:rwaId', async (c) => {

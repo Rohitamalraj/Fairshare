@@ -3,9 +3,11 @@
 import { getBase64Encoder } from '@solana/kit'
 import { useQueryClient } from '@tanstack/react-query'
 import React, { useState } from 'react'
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
+import * as Haptics from 'expo-haptics'
+import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native'
+import { Button, Card, FadeIn, Ionicons, Pressy, Txt } from '@/components/ui'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { colors } from '@/constants/theme'
+import { colors, radius } from '@/constants/theme'
 import { api, PreparedBuy, Verdict } from '@/lib/api'
 
 type Step =
@@ -68,6 +70,7 @@ export function BuyPanel({ v }: { v: Verdict }) {
         if (st.status === 'CONFIRMED') {
           void queryClient.invalidateQueries({ queryKey: ['basket'] })
           void queryClient.invalidateQueries({ queryKey: ['history'] })
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
           return setStep({ kind: 'done', buy: st.qty ? { ...buy, outAmountUi: st.qty } : buy, sig })
         }
         if (st.status === 'FAILED')
@@ -78,17 +81,23 @@ export function BuyPanel({ v }: { v: Verdict }) {
   }
 
   const solscan = (sig: string) => (
-    <Text style={s.link} onPress={() => Linking.openURL(`https://solscan.io/tx/${sig}`)}>
-      View transaction on Solscan ›
-    </Text>
+    <Pressy onPress={() => void Linking.openURL(`https://solscan.io/tx/${sig}`)} haptic={false} style={s.linkRow}>
+      <Ionicons name="open-outline" size={15} color={colors.primaryDeep} />
+      <Txt v="title" style={{ color: colors.primaryDeep, fontSize: 14 }}>
+        View transaction on Solscan
+      </Txt>
+    </Pressy>
   )
 
   return (
-    <View style={s.panel}>
+    <Card index={1}>
       {!account ? (
         <>
-          <Btn
-            title="Connect wallet to buy"
+          <Txt v="h2">Buy {best.symbol}</Txt>
+          <Txt v="muted">Connect a wallet to buy. You review every detail before anything is signed.</Txt>
+          <Button
+            title="Connect wallet"
+            icon="wallet-outline"
             onPress={() => {
               setStep({ kind: 'idle' })
               connect().catch((e) => {
@@ -97,31 +106,35 @@ export function BuyPanel({ v }: { v: Verdict }) {
               })
             }}
           />
-          {step.kind === 'error' ? <Text style={[s.small, { color: colors.avoid, fontSize: 14 }]}>{step.message}</Text> : null}
+          {step.kind === 'error' ? <Txt style={{ color: colors.avoid }}>{step.message}</Txt> : null}
         </>
       ) : step.kind === 'idle' ? (
         <>
-          <Btn title={`Buy $${v.amountUsd} of ${best.symbol}`} onPress={() => void prepare()} />
-          <Text style={s.small}>Paid in USDC. You review the exact amount before your wallet signs.</Text>
+          <Button title={`Buy $${v.amountUsd} of ${best.symbol}`} icon="flash" onPress={() => void prepare()} />
+          <Txt v="caption" style={{ textAlign: 'center' }}>
+            Paid in USDC. You review the exact amount before your wallet signs.
+          </Txt>
         </>
       ) : step.kind === 'preparing' ? (
         <Busy text="Getting a live quote…" />
       ) : step.kind === 'review' ? (
-        <>
-          <Text style={s.h}>Review your buy</Text>
-          <Row k="You pay" val={`$${step.buy.amountUsd.toFixed(2)} USDC`} />
-          <Row k="You get about" val={`${fmtTokens(step.buy.outAmountUi)} ${step.buy.symbol}`} />
-          {step.buy.pricePerToken ? <Row k="Price per share" val={`$${step.buy.pricePerToken.toFixed(2)}`} /> : null}
-          <Row k="Price impact" val={`${step.buy.priceImpactPct.toFixed(2)}%`} />
-          <Row k="Max slippage" val={`${(step.buy.slippageBps / 100).toFixed(1)}%`} />
-          <Row k="Issuer" val={step.buy.issuer} />
-          {step.buy.route.length ? <Row k="Route" val={step.buy.route.join(' → ')} /> : null}
-          {v.verdict.level === 'CAUTION' ? <Text style={[s.small, { color: colors.caution }]}>⚠ {v.verdict.text}</Text> : null}
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
-            <Btn title="Confirm in wallet" onPress={() => void sign(step.buy, step.at)} style={{ flex: 1 }} />
-            <Btn title="Cancel" secondary onPress={() => setStep({ kind: 'idle' })} style={{ flex: 1 }} />
+        <FadeIn style={{ gap: 10 }}>
+          <Txt v="h2">Review your buy</Txt>
+          <View style={s.receipt}>
+            <Line k="You pay" val={`$${step.buy.amountUsd.toFixed(2)} USDC`} strong />
+            <Line k="You get about" val={`${fmtTokens(step.buy.outAmountUi)} ${step.buy.symbol}`} strong />
+            {step.buy.pricePerToken ? <Line k="Price per share" val={`$${step.buy.pricePerToken.toFixed(2)}`} /> : null}
+            <Line k="Price impact" val={`${step.buy.priceImpactPct.toFixed(2)}%`} />
+            <Line k="Max slippage" val={`${(step.buy.slippageBps / 100).toFixed(1)}%`} />
+            <Line k="Issuer" val={step.buy.issuer} />
+            {step.buy.route.length ? <Line k="Route" val={step.buy.route.join(' → ')} /> : null}
           </View>
-        </>
+          {v.verdict.level === 'CAUTION' ? <Txt style={{ color: colors.caution }}>⚠ {v.verdict.text}</Txt> : null}
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Button title="Cancel" kind="secondary" onPress={() => setStep({ kind: 'idle' })} style={{ flex: 1 }} />
+            <Button title="Confirm in wallet" icon="shield-checkmark" onPress={() => void sign(step.buy, step.at)} style={{ flex: 1.6 }} />
+          </View>
+        </FadeIn>
       ) : step.kind === 'signing' ? (
         <Busy text="Approve the swap in your wallet…" />
       ) : step.kind === 'confirming' ? (
@@ -130,54 +143,50 @@ export function BuyPanel({ v }: { v: Verdict }) {
           {solscan(step.sig)}
         </>
       ) : step.kind === 'done' ? (
-        <>
-          <Text style={[s.h, { color: colors.fair }]}>✓ Bought about {fmtTokens(step.buy.outAmountUi)} {step.buy.symbol}</Text>
-          <Text style={s.small}>
+        <FadeIn style={{ gap: 8, alignItems: 'center' }}>
+          <View style={s.doneIcon}>
+            <Ionicons name="checkmark" size={30} color={colors.fair} />
+          </View>
+          <Txt v="h2" style={{ textAlign: 'center' }}>
+            Bought about {fmtTokens(step.buy.outAmountUi)} {step.buy.symbol}
+          </Txt>
+          <Txt v="muted" style={{ textAlign: 'center' }}>
             ${step.buy.amountUsd.toFixed(2)} at {step.buy.priceImpactPct.toFixed(2)}% price impact, the best of {v.tokens.length} versions.
-          </Text>
+          </Txt>
           {solscan(step.sig)}
-          <Btn title="Done" secondary onPress={() => setStep({ kind: 'idle' })} />
-        </>
+          <Button title="Done" kind="secondary" onPress={() => setStep({ kind: 'idle' })} style={{ alignSelf: 'stretch' }} />
+        </FadeIn>
       ) : (
-        <>
-          <Text style={[s.small, { color: colors.avoid, fontSize: 14 }]}>{step.message}</Text>
+        <FadeIn style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+            <Ionicons name="alert-circle" size={20} color={colors.avoid} />
+            <Txt style={{ color: colors.avoid, flex: 1 }}>{step.message}</Txt>
+          </View>
           {step.sig ? solscan(step.sig) : null}
-          <Btn title="Try again" secondary onPress={() => setStep({ kind: 'idle' })} />
-        </>
+          <Button title="Try again" kind="secondary" icon="refresh" onPress={() => setStep({ kind: 'idle' })} />
+        </FadeIn>
       )}
-    </View>
+    </Card>
   )
 }
 
-function Btn({ title, onPress, secondary, style }: { title: string; onPress: () => void; secondary?: boolean; style?: object }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={[secondary ? s.secondary : s.primary, style]}>
-      <Text style={secondary ? s.secondaryText : s.primaryText}>{title}</Text>
-    </Pressable>
-  )
-}
 const Busy = ({ text }: { text: string }) => (
-  <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 6 }}>
-    <ActivityIndicator />
-    <Text style={s.muted}>{text}</Text>
+  <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 10, justifyContent: 'center' }}>
+    <ActivityIndicator color={colors.primaryDeep} />
+    <Txt v="muted">{text}</Txt>
   </View>
 )
-const Row = ({ k, val }: { k: string; val: string }) => (
+const Line = ({ k, val, strong }: { k: string; val: string; strong?: boolean }) => (
   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-    <Text style={s.muted}>{k}</Text>
-    <Text style={s.val}>{val}</Text>
+    <Txt v="muted">{k}</Txt>
+    <Txt v={strong ? 'title' : 'body'} style={{ flexShrink: 1, textAlign: 'right' }}>
+      {val}
+    </Txt>
   </View>
 )
 
 const s = StyleSheet.create({
-  panel: { backgroundColor: colors.card, borderRadius: 14, padding: 14, gap: 8, borderWidth: 1, borderColor: colors.border },
-  h: { fontSize: 17, fontWeight: '700', color: colors.text },
-  val: { color: colors.text, fontWeight: '600', flexShrink: 1, textAlign: 'right' },
-  small: { color: colors.muted, fontSize: 12 },
-  muted: { color: colors.muted },
-  link: { color: colors.primary, fontWeight: '600' },
-  primary: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-  primaryText: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  secondary: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-  secondaryText: { color: colors.text, fontWeight: '600', fontSize: 16 },
+  receipt: { backgroundColor: colors.bg, borderRadius: radius.md, padding: 14, gap: 8 },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', paddingVertical: 4 },
+  doneIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.fairBg, alignItems: 'center', justifyContent: 'center' },
 })

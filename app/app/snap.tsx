@@ -1,10 +1,15 @@
 import { CameraView, useCameraPermissions } from 'expo-camera'
+import * as Haptics from 'expo-haptics'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
-import { router, Stack } from 'expo-router'
-import React, { useRef, useState } from 'react'
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Href, router, useLocalSearchParams } from 'expo-router'
+import React, { useEffect, useRef, useState } from 'react'
+import { Image, ScrollView, StyleSheet, View } from 'react-native'
+import Animated, { FadeIn as RFadeIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { Badge, Button, Card, FadeIn, Ionicons, Pills, Pressy, Row, Skeleton, Txt } from '@/components/ui'
+import { colors, radius } from '@/constants/theme'
 import { api, SnapResult } from '@/lib/api'
-import { colors } from '@/constants/theme'
+import { Logo, useMarket } from '@/components/market'
 
 type Mode = 'product' | 'receipt'
 
@@ -45,17 +50,41 @@ function suggestFor(names: string[]): Peer[] {
   return (out.length ? out : DEFAULT_PEERS).slice(0, 3)
 }
 
+/** Corner brackets that gently breathe, to frame the product. */
+function Frame() {
+  const k = useSharedValue(1)
+  useEffect(() => {
+    k.value = withRepeat(withSequence(withTiming(1.03, { duration: 1100 }), withTiming(1, { duration: 1100 })), -1)
+  }, [k])
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: k.value }] }))
+  return (
+    <Animated.View pointerEvents="none" style={[s.frame, a]}>
+      <View style={[s.corner, { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 22 }]} />
+      <View style={[s.corner, { top: 0, right: 0, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 22 }]} />
+      <View style={[s.corner, { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 22 }]} />
+      <View style={[s.corner, { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 22 }]} />
+    </Animated.View>
+  )
+}
+
 export default function SnapScreen() {
+  const params = useLocalSearchParams<{ mode?: string }>()
   const [perm, requestPerm] = useCameraPermissions()
   const cam = useRef<CameraView>(null)
-  const [mode, setMode] = useState<Mode>('product')
+  const [mode, setMode] = useState<Mode>(params.mode === 'receipt' ? 'receipt' : 'product')
   const [busy, setBusy] = useState(false)
   const [photo, setPhoto] = useState<string | null>(null)
   const [result, setResult] = useState<SnapResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const market = useMarket()
+  const logoOf = (rwaId: string) => market.data?.brands.find((x) => x.rwaId === rwaId)?.logo
+  const shutter = useSharedValue(1)
+  const shutterStyle = useAnimatedStyle(() => ({ transform: [{ scale: shutter.value }] }))
 
   async function capture() {
     if (!cam.current || busy) return
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {})
+    shutter.value = withSequence(withTiming(0.86, { duration: 90 }), withSpring(1, { damping: 12 }))
     setBusy(true)
     setError(null)
     setResult(null)
@@ -67,7 +96,9 @@ export default function SnapScreen() {
       const img = await (await ctx.renderAsync()).saveAsync({ compress: 0.7, format: SaveFormat.JPEG, base64: true })
       setPhoto(img.uri)
       if (!img.base64) throw new Error('Could not read the photo. Try again.')
-      setResult(await api.snap(img.base64, mode))
+      const r = await api.snap(img.base64, mode)
+      void Haptics.notificationAsync(r.candidates.length ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning).catch(() => {})
+      setResult(r)
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -81,20 +112,27 @@ export default function SnapScreen() {
     setError(null)
   }
 
-  if (!perm) return <View style={s.center} />
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/' as Href))
+  const goVerdict = (rwaId: string) => router.replace({ pathname: '/verdict/[rwaId]', params: { rwaId } })
+
+  if (!perm) return <View style={{ flex: 1, backgroundColor: colors.bg }} />
   if (!perm.granted) {
     return (
-      <View style={[s.center, { padding: 24, gap: 12 }]}>
-        <Stack.Screen options={{ title: 'Snap' }} />
-        <Text style={s.h}>Camera access</Text>
-        <Text style={s.mutedCenter}>Point your camera at things you use (a Coke bottle, a receipt) and Fairshare finds the company. Photos are not stored.</Text>
-        <Pressable style={s.primary} onPress={() => void requestPerm()}>
-          <Text style={s.primaryText}>Allow camera</Text>
-        </Pressable>
-        <Pressable onPress={() => router.back()}>
-          <Text style={s.link}>Search instead</Text>
-        </Pressable>
-      </View>
+      <SafeAreaView style={[s.center, { padding: 24, gap: 14 }]}>
+        <FadeIn style={{ alignItems: 'center', gap: 14 }}>
+          <View style={s.bigIcon}>
+            <Ionicons name="camera" size={30} color={colors.primaryDeep} />
+          </View>
+          <Txt v="h1" style={{ textAlign: 'center' }}>
+            Snap what you use
+          </Txt>
+          <Txt v="muted" style={{ textAlign: 'center' }}>
+            Point your camera at a product, logo or receipt and Fairshare finds the company. Photos are never stored.
+          </Txt>
+        </FadeIn>
+        <Button title="Allow camera" icon="camera-outline" onPress={() => void requestPerm()} style={{ alignSelf: 'stretch' }} />
+        <Button title="Search instead" kind="ghost" onPress={close} />
+      </SafeAreaView>
     )
   }
 
@@ -103,131 +141,137 @@ export default function SnapScreen() {
     const cands = result?.candidates ?? []
     const top = cands[0]
     return (
-      <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12 }}>
-        <Stack.Screen options={{ title: 'Snap' }} />
-        <Image source={{ uri: photo }} style={s.preview} resizeMode="cover" />
-        {busy ? (
-          <View style={{ alignItems: 'center', gap: 8, padding: 16 }}>
-            <ActivityIndicator />
-            <Text style={s.muted}>Recognising brands…</Text>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+          <View style={s.resultHead}>
+            <Pressy onPress={close} style={s.roundBtn} accessibilityLabel="Close">
+              <Ionicons name="close" size={22} color={colors.text} />
+            </Pressy>
+            <Badge text={mode === 'receipt' ? 'Receipt' : 'Product'} fg={colors.primaryDeep} bg={colors.primarySoft} icon={mode === 'receipt' ? 'receipt-outline' : 'cube-outline'} />
           </View>
-        ) : error ? (
-          <Text style={{ color: colors.avoid }}>{error}</Text>
-        ) : top ? (
-          <>
-            <Text style={s.h}>
-              Looks like <Text style={{ color: colors.primary }}>{top.brand}</Text>
-            </Text>
-            {top.detected.toLowerCase() !== top.brand.toLowerCase() ? (
-              <Text style={s.muted}>
-                Saw “{top.detected}”, which is part of {top.brand} ({top.ticker}).
-              </Text>
-            ) : null}
-            {cands.map((c, i) => (
-              <Pressable key={c.rwaId} style={[s.row, i === 0 && { borderColor: colors.primary, borderWidth: 2 }]} onPress={() => router.replace({ pathname: '/verdict/[rwaId]', params: { rwaId: c.rwaId } })}>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.rowTitle}>{c.brand}</Text>
-                  <Text style={s.muted}>
-                    {c.ticker} · {Math.round(c.confidence * 100)}% sure
-                  </Text>
-                </View>
-                <Text style={s.rowCta}>See verdict ›</Text>
-              </Pressable>
-            ))}
-          </>
-        ) : (
-          <>
-            {result?.unmatched.length ? (
-              <>
-                <Text style={s.h}>
-                  Found <Text style={{ color: colors.primary }}>{result.unmatched[0]}</Text>
-                </Text>
-                <Text style={s.muted}>
-                  {result.unmatched.slice(0, 3).join(', ')} {result.unmatched.length > 1 ? 'aren’t' : 'isn’t'} on Solana yet. You
-                  could own a similar company instead:
-                </Text>
-                {suggestFor(result.unmatched).map((p) => (
-                  <Pressable key={p.rwaId} style={s.row} onPress={() => router.replace({ pathname: '/verdict/[rwaId]', params: { rwaId: p.rwaId } })}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={s.rowTitle}>{p.brand}</Text>
-                      <Text style={s.muted}>{p.why}</Text>
-                    </View>
-                    <Text style={s.rowCta}>See verdict ›</Text>
-                  </Pressable>
-                ))}
-              </>
-            ) : (
-              <>
-                <Text style={s.h}>No brand found</Text>
-                <Text style={s.muted}>Try again closer, with the logo in view.</Text>
-              </>
-            )}
-          </>
-        )}
-        {!busy ? (
-          <View style={{ flexDirection: 'row', gap: 12, marginTop: 4 }}>
-            <Pressable style={[s.primary, { flex: 1 }]} onPress={reset}>
-              <Text style={s.primaryText}>Snap again</Text>
-            </Pressable>
-            <Pressable style={[s.secondary, { flex: 1 }]} onPress={() => router.back()}>
-              <Text style={s.secondaryText}>Search instead</Text>
-            </Pressable>
-          </View>
-        ) : null}
-      </ScrollView>
+          <Animated.View entering={RFadeIn.duration(250)}>
+            <Image source={{ uri: photo }} style={s.preview} resizeMode="cover" />
+          </Animated.View>
+
+          {busy ? (
+            <View style={{ gap: 10 }}>
+              <Txt v="muted" style={{ textAlign: 'center' }}>
+                Recognising brands…
+              </Txt>
+              <Skeleton height={70} />
+              <Skeleton height={70} />
+            </View>
+          ) : error ? (
+            <Card tone={colors.avoidBg} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+              <Ionicons name="alert-circle" size={20} color={colors.avoid} />
+              <Txt style={{ color: colors.avoid, flex: 1 }}>{error}</Txt>
+            </Card>
+          ) : top ? (
+            <>
+              <FadeIn>
+                <Txt v="caption">LOOKS LIKE</Txt>
+                <Txt v="h1">{top.brand}</Txt>
+                {top.detected.toLowerCase() !== top.brand.toLowerCase() ? (
+                  <Txt v="muted">
+                    Saw “{top.detected}”, which is part of {top.brand} ({top.ticker}).
+                  </Txt>
+                ) : null}
+              </FadeIn>
+              {cands.map((c, i) => (
+                <Row
+                  key={c.rwaId}
+                  index={i + 1}
+                  leading={<Logo uri={logoOf(c.rwaId)} name={c.brand} />}
+                  title={c.brand}
+                  subtitle={`${c.ticker} · ${c.tokens} token${c.tokens === 1 ? '' : 's'} on Solana`}
+                  right={i === 0 ? <Badge text="Best match" fg={colors.primaryDeep} bg={colors.primarySoft} /> : undefined}
+                  onPress={() => goVerdict(c.rwaId)}
+                />
+              ))}
+            </>
+          ) : result?.unmatched.length ? (
+            <>
+              <FadeIn>
+                <Txt v="caption">FOUND</Txt>
+                <Txt v="h1">{result.unmatched[0]}</Txt>
+                <Txt v="muted">
+                  {result.unmatched.slice(0, 3).join(', ')} {result.unmatched.length > 1 ? 'aren’t' : 'isn’t'} on Solana yet. You could own a similar
+                  company instead:
+                </Txt>
+              </FadeIn>
+              {suggestFor(result.unmatched).map((p, i) => (
+                <Row key={p.rwaId} index={i + 1} leading={<Logo uri={logoOf(p.rwaId)} name={p.brand} />} title={p.brand} subtitle={p.why} onPress={() => goVerdict(p.rwaId)} />
+              ))}
+            </>
+          ) : (
+            <FadeIn>
+              <Txt v="h1">No brand found</Txt>
+              <Txt v="muted">Try again closer, with the logo in view.</Txt>
+            </FadeIn>
+          )}
+
+          {!busy ? (
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+              <Button title="Snap again" icon="scan" onPress={reset} style={{ flex: 1 }} />
+              <Button title="Search" kind="secondary" icon="search" onPress={close} style={{ flex: 1 }} />
+            </View>
+          ) : null}
+        </ScrollView>
+      </SafeAreaView>
     )
   }
 
   // Viewfinder
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <Stack.Screen options={{ headerShown: false }} />
-      <CameraView ref={cam} style={{ flex: 1 }} facing="back" />
-      <View style={s.topBar}>
-        <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Text style={s.close}>✕</Text>
-        </Pressable>
-        <View style={s.modes}>
-          {(['product', 'receipt'] as Mode[]).map((m) => (
-            <Pressable key={m} onPress={() => setMode(m)} style={[s.mode, mode === m && s.modeOn]}>
-              <Text style={[s.modeText, mode === m && { color: '#000' }]}>{m === 'product' ? 'Product' : 'Receipt'}</Text>
-            </Pressable>
-          ))}
+      <CameraView ref={cam} style={StyleSheet.absoluteFill} facing="back" />
+      <Frame />
+      <SafeAreaView style={s.overlay} edges={['top', 'bottom']}>
+        <View style={s.topBar}>
+          <Pressy onPress={close} style={s.glassBtn} accessibilityLabel="Close camera">
+            <Ionicons name="close" size={22} color="#fff" />
+          </Pressy>
+          <Pills
+            dark
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'product', label: 'Product' },
+              { value: 'receipt', label: 'Receipt' },
+            ]}
+          />
+          <View style={{ width: 42 }} />
         </View>
-        <View style={{ width: 24 }} />
-      </View>
-      <View style={s.bottom}>
-        <Text style={s.hint}>{mode === 'product' ? 'Point at a product, logo or store' : 'Fit the receipt in the frame'}</Text>
-        <Pressable onPress={() => void capture()} style={s.shutter} accessibilityLabel="Take photo">
-          <View style={s.shutterInner} />
-        </Pressable>
-      </View>
+        <View style={s.bottom}>
+          <View style={s.hint}>
+            <Txt v="caption" style={{ color: '#fff' }}>
+              {mode === 'product' ? 'Point at a product, logo or store' : 'Fit the whole receipt in the frame'}
+            </Txt>
+          </View>
+          <Pressy onPress={() => void capture()} haptic={false} scaleTo={0.92} accessibilityLabel="Take photo">
+            <Animated.View style={[s.shutter, shutterStyle]}>
+              <View style={s.shutterInner} />
+            </Animated.View>
+          </Pressy>
+        </View>
+      </SafeAreaView>
     </View>
   )
 }
 
 const s = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
-  h: { fontSize: 22, fontWeight: '800', color: colors.text },
-  muted: { color: colors.muted },
-  mutedCenter: { color: colors.muted, textAlign: 'center' },
-  link: { color: colors.primary, fontWeight: '600', padding: 8 },
-  primary: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 20, alignItems: 'center' },
-  primaryText: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  secondary: { backgroundColor: colors.card, borderRadius: 12, paddingVertical: 14, alignItems: 'center', borderWidth: 1, borderColor: colors.border },
-  secondaryText: { color: colors.text, fontWeight: '700', fontSize: 16 },
-  preview: { width: '100%', aspectRatio: 3 / 4, borderRadius: 14, backgroundColor: colors.border },
-  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: 12, padding: 14, borderColor: colors.border, borderWidth: 1 },
-  rowTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
-  rowCta: { color: colors.primary, fontWeight: '600' },
-  topBar: { position: 'absolute', top: 48, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  close: { color: '#fff', fontSize: 24 },
-  modes: { flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 999, padding: 4 },
-  mode: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999 },
-  modeOn: { backgroundColor: '#fff' },
-  modeText: { color: '#fff', fontWeight: '600' },
-  bottom: { position: 'absolute', bottom: 48, left: 0, right: 0, alignItems: 'center', gap: 16 },
-  hint: { color: '#fff', backgroundColor: 'rgba(0,0,0,0.5)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
-  shutter: { width: 78, height: 78, borderRadius: 39, borderWidth: 4, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  shutterInner: { width: 62, height: 62, borderRadius: 31, backgroundColor: '#fff' },
+  bigIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  resultHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  roundBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  preview: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.lg, backgroundColor: colors.tile },
+  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'space-between' },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8 },
+  glassBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  frame: { position: 'absolute', top: '24%', left: '12%', right: '12%', height: '38%' },
+  corner: { position: 'absolute', width: 44, height: 44, borderColor: colors.lime },
+  bottom: { alignItems: 'center', gap: 18, paddingBottom: 24 },
+  hint: { backgroundColor: 'rgba(0,0,0,0.45)', paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.pill },
+  shutter: { width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  shutterInner: { width: 62, height: 62, borderRadius: 31, backgroundColor: colors.lime },
 })

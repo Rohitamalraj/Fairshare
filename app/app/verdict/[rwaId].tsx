@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { router, Stack, useLocalSearchParams } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import React, { useState } from 'react'
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { Change, Logo, price, Sparkline, useMarket } from '@/components/market'
+import { AddToSip } from '@/components/add-to-sip'
 import { Attribution } from '@/components/attribution'
 import { BuyPanel } from '@/components/buy-panel'
-import { AddToSip } from '@/components/add-to-sip'
+import { Badge, Card, ErrorNote, FadeIn, IconName, Ionicons, Loading, Pills, Row, Section, Txt } from '@/components/ui'
+import { colors, levelStyle, radius } from '@/constants/theme'
 import { api, TokenRow, Verdict } from '@/lib/api'
-import { colors, levelStyle } from '@/constants/theme'
 
 const AMOUNTS = [5, 20, 50, 500]
 
@@ -18,13 +20,13 @@ const MARKET_LABEL: Record<Verdict['marketStatus'], string> = {
   HOLIDAY: 'US market closed (holiday)',
 }
 
-const STATUS_LABEL: Record<TokenRow['status'], { text: string; fg: string; bg: string }> = {
-  BEST: { text: 'Best option', fg: colors.fair, bg: colors.fairBg },
-  OK: { text: 'OK', fg: colors.fair, bg: colors.fairBg },
-  COSTLY: { text: 'Costly', fg: colors.caution, bg: colors.cautionBg },
-  TRAP: { text: 'Avoid', fg: colors.avoid, bg: colors.avoidBg },
-  NO_ROUTE: { text: 'No market', fg: colors.muted, bg: colors.border },
-  QUOTE_UNAVAILABLE: { text: 'Quote unavailable', fg: colors.muted, bg: colors.border },
+const STATUS_LABEL: Record<TokenRow['status'], { text: string; fg: string; bg: string; icon: IconName }> = {
+  BEST: { text: 'Best option', fg: colors.fair, bg: colors.fairBg, icon: 'checkmark-circle' },
+  OK: { text: 'OK', fg: colors.fair, bg: colors.fairBg, icon: 'checkmark' },
+  COSTLY: { text: 'Costly', fg: colors.caution, bg: colors.cautionBg, icon: 'trending-up' },
+  TRAP: { text: 'Avoid', fg: colors.avoid, bg: colors.avoidBg, icon: 'warning' },
+  NO_ROUTE: { text: 'No market', fg: colors.muted, bg: colors.tile, icon: 'remove-circle-outline' },
+  QUOTE_UNAVAILABLE: { text: 'Quote unavailable', fg: colors.muted, bg: colors.tile, icon: 'cloud-offline-outline' },
 }
 
 const money = (x: number | null) => (x == null ? '—' : `$${x >= 100 ? x.toFixed(2) : x.toPrecision(4)}`)
@@ -39,36 +41,40 @@ function untilText(iso: string | null) {
   return h >= 24 ? ` · reopens in ${Math.floor(h / 24)}d ${h % 24}h` : ` · reopens in ${h}h ${mins % 60}m`
 }
 
-function TokenCard({ t }: { t: TokenRow }) {
+function TokenCard({ t, index, logo }: { t: TokenRow; index: number; logo?: string }) {
   const st = STATUS_LABEL[t.status]
+  const best = t.status === 'BEST'
   return (
-    <View style={[s.card, t.status === 'BEST' && { borderColor: colors.fair, borderWidth: 2 }]}>
+    <Card index={index} style={best ? { borderWidth: 2, borderColor: colors.fair } : undefined}>
       <View style={s.cardHead}>
+        <Logo uri={logo} name={t.symbol} />
         <View style={{ flex: 1 }}>
-          <Text style={s.symbol}>{t.symbol}</Text>
-          <Text style={s.muted}>by {t.issuer}</Text>
+          <Txt v="title">{t.symbol}</Txt>
+          <Txt v="caption">by {t.issuer}</Txt>
         </View>
-        <View style={[s.badge, { backgroundColor: st.bg }]}>
-          <Text style={[s.badgeText, { color: st.fg }]}>{st.text}</Text>
-        </View>
+        <Badge text={st.text} fg={st.fg} bg={st.bg} icon={st.icon} />
       </View>
       <View style={s.grid}>
         <Stat label="Price" value={money(t.price)} />
         <Stat label="Price impact" value={pct(t.impactPct)} warn={t.status === 'TRAP' || t.status === 'COSTLY'} />
         <Stat label="DEX liquidity" value={usdShort(t.liquidityUsd)} />
-        <Stat label="vs last market close" value={pct(t.driftPct, true)} />
+        <Stat label="vs last close" value={pct(t.driftPct, true)} />
       </View>
-      <Text style={s.small}>Dividends: {t.dividendStyle}</Text>
-      {t.route.length > 0 ? <Text style={s.small}>Route: {t.route.join(' → ')}</Text> : null}
-    </View>
+      <Txt v="caption">
+        Dividends: {t.dividendStyle}
+        {t.route.length > 0 ? `  ·  Route: ${t.route.join(' → ')}` : ''}
+      </Txt>
+    </Card>
   )
 }
 
 function Stat({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
     <View style={s.stat}>
-      <Text style={s.statLabel}>{label}</Text>
-      <Text style={[s.statValue, warn && { color: colors.avoid }]}>{value}</Text>
+      <Txt v="caption">{label}</Txt>
+      <Txt v="title" style={warn ? { color: colors.avoid } : undefined}>
+        {value}
+      </Txt>
     </View>
   )
 }
@@ -81,84 +87,101 @@ export default function VerdictScreen() {
   const q = useQuery({ queryKey: ['verdict', rwaId, amount], queryFn: () => api.verdict(rwaId, amount), staleTime: 30_000 })
   const v = q.data
   const lv = v ? levelStyle[v.verdict.level] : null
+  const market = useMarket()
+  const mb = market.data?.brands.find((b) => b.rwaId === rwaId)
+  const chartW = useWindowDimensions().width - 64
 
   return (
-    <>
-      <Stack.Screen options={{ title: v?.brand ?? 'Verdict' }} />
-      <ScrollView
-        style={{ backgroundColor: colors.bg }}
-        contentContainerStyle={s.content}
-        refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}
-      >
-        <View style={s.amounts}>
-          <Text style={s.muted}>Buy amount</Text>
-          {amounts.map((a) => (
-            <Pressable key={a} onPress={() => setAmount(a)} style={[s.amt, a === amount && s.amtOn]}>
-              <Text style={[s.amtText, a === amount && { color: '#fff' }]}>${a}</Text>
-            </Pressable>
-          ))}
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={s.content}
+      refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={colors.primaryDeep} />}
+    >
+      <FadeIn style={{ gap: 14 }}>
+        <View style={s.title}>
+          <Logo uri={mb?.logo} name={mb?.brand ?? v?.brand ?? rwaId} size={52} />
+          <View style={{ flex: 1 }}>
+            <Txt v="h1">{mb?.brand ?? v?.brand ?? ' '}</Txt>
+            <Txt v="muted">{mb ? `${mb.ticker} · ${mb.tokens} tokenized version${mb.tokens === 1 ? '' : 's'}` : 'Checking every version…'}</Txt>
+          </View>
         </View>
-
-        {q.isLoading ? (
-          <View style={{ padding: 32, alignItems: 'center', gap: 8 }}>
-            <ActivityIndicator />
-            <Text style={s.muted}>Checking every tokenized version…</Text>
-          </View>
-        ) : q.isError ? (
-          <View style={[s.banner, { backgroundColor: colors.avoidBg }]}>
-            <Text style={{ color: colors.avoid }}>{(q.error as Error).message}</Text>
-            <Text style={s.small}>Pull down to try again.</Text>
-          </View>
-        ) : v && lv ? (
-          <>
-            <View style={[s.banner, { backgroundColor: lv.bg }]}>
-              <Text style={[s.level, { color: lv.fg }]}>
-                {lv.icon} {lv.label}
-              </Text>
-              <Text style={[s.bannerText, { color: lv.fg }]}>{v.verdict.text}</Text>
+        {mb ? (
+          <View style={s.chartCard}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+              <Txt v="display">{price(mb.price)}</Txt>
+              <Change pct={mb.change24hPct} solid />
             </View>
+            <Sparkline data={mb.spark} width={chartW} height={96} thickness={2.4} />
+            <Txt v="caption">Last 7 days · most-traded token</Txt>
+          </View>
+        ) : null}
+      </FadeIn>
 
-            {v.verdict.warnings.map((w) => (
-              <View key={w} style={[s.banner, { backgroundColor: colors.avoidBg, paddingVertical: 10 }]}>
-                <Text style={{ color: colors.avoid }}>⚠ {w}</Text>
-              </View>
-            ))}
+      <View style={{ gap: 6 }}>
+        <Txt v="label">BUY AMOUNT</Txt>
+        <Pills value={amount} onChange={setAmount} options={amounts.map((a) => ({ value: a, label: `$${a}` }))} label={(a) => `${a} dollars`} />
+      </View>
 
-            <BuyPanel key={`${v.rwaId}:${v.amountUsd}`} v={v} />
-            <AddToSip rwaId={v.rwaId} brand={v.brand} />
+      {q.isLoading ? (
+        <Loading text="Getting live quotes for every version…" />
+      ) : q.isError ? (
+        <ErrorNote message={(q.error as Error).message} />
+      ) : v && lv ? (
+        <>
+          <Card index={0} tone={lv.bg} style={s.hero}>
+            <View style={s.heroHead}>
+              <Ionicons name={lv.icon} size={26} color={lv.fg} />
+              <Txt v="h1" style={{ color: lv.fg }}>
+                {lv.label}
+              </Txt>
+            </View>
+            <Txt v="body" style={{ color: lv.fg }}>
+              {v.verdict.text}
+            </Txt>
+          </Card>
 
-            <Text style={s.small}>
+          {v.verdict.warnings.map((w, i) => (
+            <Card key={w} index={i + 1} tone={colors.avoidBg} style={s.warn}>
+              <Ionicons name="warning" size={18} color={colors.avoid} />
+              <Txt style={{ color: colors.avoid, flex: 1 }}>{w}</Txt>
+            </Card>
+          ))}
+
+          <View style={s.market}>
+            <Ionicons name={v.marketStatus === 'OPEN' ? 'radio-button-on' : 'moon-outline'} size={14} color={v.marketStatus === 'OPEN' ? colors.fair : colors.muted} />
+            <Txt v="caption">
               {MARKET_LABEL[v.marketStatus]}
               {untilText(v.reopensAt)}
               {v.stale ? ' · showing cached data' : ''}
-            </Text>
+            </Txt>
+          </View>
 
-            <Text style={s.section}>
-              {v.tokens.length} tokenized version{v.tokens.length === 1 ? '' : 's'} of {v.ticker} on Solana
-            </Text>
-            {[...v.tokens]
-              .sort((a, b) => order(a) - order(b))
-              .map((t) => (
-                <TokenCard key={t.mint} t={t} />
-              ))}
+          <BuyPanel key={`${v.rwaId}:${v.amountUsd}`} v={v} />
+          <AddToSip rwaId={v.rwaId} brand={v.brand} />
 
-            <Text style={s.link} onPress={() => router.push({ pathname: '/proof', params: { rwaId: v.rwaId } })}>
-              Compare what each token costs at $5, $50 and $500 ›
-            </Text>
+          <Section title={`${v.tokens.length} versions on Solana`} />
+          {[...v.tokens]
+            .sort((a, b) => order(a) - order(b))
+            .map((t, i) => (
+              <TokenCard key={t.mint} t={t} index={i + 2} logo={market.data?.tokenLogos[t.coinId]} />
+            ))}
 
-            <View style={s.note}>
-              <Text style={s.small}>
-                Price impact is from a live Jupiter quote for ${amount}. “vs last market close” compares to the last price recorded during US
-                market hours; when markets are closed, gaps can reflect real news. Tokenized stocks are not available to US persons. Not
-                investment advice.
-              </Text>
-            </View>
-          </>
-        ) : null}
+          <Row
+            icon="bar-chart-outline"
+            title="Compare costs"
+            subtitle="What each token costs at $5, $50 and $500"
+            onPress={() => router.push({ pathname: '/proof/[rwaId]', params: { rwaId: v.rwaId } })}
+          />
 
-        <Attribution />
-      </ScrollView>
-    </>
+          <Txt v="caption" style={{ paddingTop: 4 }}>
+            Price impact is from a live Jupiter quote for ${amount}. “vs last close” compares to the last price recorded during US market hours; when
+            markets are closed, gaps can reflect real news. Tokenized stocks are not available to US persons. Not investment advice.
+          </Txt>
+        </>
+      ) : null}
+
+      <Attribution />
+    </ScrollView>
   )
 }
 
@@ -166,26 +189,14 @@ const ORDER: TokenRow['status'][] = ['BEST', 'OK', 'COSTLY', 'QUOTE_UNAVAILABLE'
 const order = (t: TokenRow) => ORDER.indexOf(t.status)
 
 const s = StyleSheet.create({
-  content: { padding: 16, gap: 12 },
-  amounts: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  amt: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 },
-  amtOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  amtText: { color: colors.text, fontWeight: '600' },
-  banner: { borderRadius: 14, padding: 16, gap: 4 },
-  level: { fontSize: 22, fontWeight: '800' },
-  bannerText: { fontSize: 16 },
-  section: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 4 },
-  card: { backgroundColor: colors.card, borderRadius: 14, padding: 14, gap: 10, borderWidth: 1, borderColor: colors.border },
-  cardHead: { flexDirection: 'row', alignItems: 'center' },
-  symbol: { fontSize: 18, fontWeight: '700', color: colors.text },
-  badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  badgeText: { fontWeight: '700', fontSize: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 },
-  stat: { width: '50%' },
-  statLabel: { color: colors.muted, fontSize: 12 },
-  statValue: { color: colors.text, fontSize: 16, fontWeight: '600' },
-  small: { color: colors.muted, fontSize: 12 },
-  muted: { color: colors.muted },
-  note: { paddingTop: 4 },
-  link: { color: colors.primary, fontWeight: '600' },
+  content: { padding: 16, gap: 12, paddingBottom: 32 },
+  title: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  chartCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.border },
+  hero: { gap: 6, paddingVertical: 18 },
+  heroHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  warn: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  market: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.bg, borderRadius: radius.md, padding: 12, rowGap: 12 },
+  stat: { width: '50%', gap: 2 },
 })

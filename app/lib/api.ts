@@ -115,6 +115,18 @@ export type History = {
   recent: { rwaId: string; symbol: string; usdIn: number; qty: number | null; execPrice: number | null; txSig: string; status: string; at: number }[]
 }
 
+export type MarketBrand = {
+  rwaId: string
+  brand: string
+  ticker: string
+  logo: string | null
+  price: number | null
+  change24hPct: number | null
+  spark: number[]
+  tokens: number
+}
+export type Market = { brands: MarketBrand[]; tokenLogos: Record<string, string>; marketStatus: Verdict['marketStatus']; asOf: string; attribution: string }
+
 export type ProofRow = { symbol: string; issuer: string; status: TokenStatus; impactPct: number | null; costUsd: number | null }
 export type BrandProof = {
   rwaId: string
@@ -177,6 +189,7 @@ export const api = {
   basket: (wallet: string) => get<Basket>(`/basket?wallet=${encodeURIComponent(wallet)}`),
   addToSip: (wallet: string, rwaId: string, weeklyUsd: number) => post<{ ok: true }>('/basket', { wallet, rwaId, weeklyUsd }),
   removeFromSip: (wallet: string, rwaId: string) => post<{ ok: true }>('/basket', { wallet, rwaId }, 'DELETE'),
+  market: () => get<Market>('/market'),
   marketProof: () => get<MarketProof | { computing: true }>('/proof'),
   brandProof: (rwaId: string) => get<BrandProof>(`/proof/${encodeURIComponent(rwaId)}`),
   history: (wallet: string) => get<History>(`/history?wallet=${encodeURIComponent(wallet)}`),
