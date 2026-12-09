@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router'
 import React, { useState } from 'react'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Attribution } from '@/components/attribution'
+import { BuyPanel } from '@/components/buy-panel'
 import { api, TokenRow, Verdict } from '@/lib/api'
 import { colors, levelStyle } from '@/constants/theme'
 
@@ -119,6 +120,8 @@ export default function VerdictScreen() {
                 <Text style={{ color: colors.avoid }}>⚠ {w}</Text>
               </View>
             ))}
+
+            <BuyPanel key={`${v.rwaId}:${v.amountUsd}`} v={v} />
 
             <Text style={s.small}>
               {MARKET_LABEL[v.marketStatus]}

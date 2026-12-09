@@ -34,10 +34,10 @@ async function fetchQuote(url: string): Promise<Attempt> {
 const cache = new Map<string, { at: number; res: QuoteResult }>()
 
 /** USDC → mint quote. maxAccounts=33 returns NO_ROUTES_FOUND for Ondo tokens (measured 9 Dec 2026), so fall back to no limit. */
-export async function quoteBuy(mint: string, amountUsd: number): Promise<QuoteResult> {
+export async function quoteBuy(mint: string, amountUsd: number, opts: { fresh?: boolean } = {}): Promise<QuoteResult> {
   const key = `${mint}:${amountUsd}`
   const c = cache.get(key)
-  if (c && Date.now() - c.at < 30_000) return c.res
+  if (!opts.fresh && c && Date.now() - c.at < 30_000) return c.res
 
   let res: QuoteResult = { quote: null, reason: 'NO_ROUTE' }
   let sawUnavailable = false
@@ -54,4 +54,23 @@ export async function quoteBuy(mint: string, amountUsd: number): Promise<QuoteRe
   // don't cache transient failures
   if (res.reason !== 'UNAVAILABLE') cache.set(key, { at: Date.now(), res })
   return res
+}
+
+/** Builds the unsigned swap transaction for a quote. The user's wallet signs it; the server never holds keys. */
+export async function buildSwap(quoteResponse: any, userPublicKey: string): Promise<{ swapTransaction: string; lastValidBlockHeight: number }> {
+  const r = await queued(() =>
+    fetch(`${SWAP}/swap`, {
+      method: 'POST',
+      headers: { ...HEADERS, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        quoteResponse,
+        userPublicKey,
+        dynamicComputeUnitLimit: true,
+        prioritizationFeeLamports: { priorityLevelWithMaxLamports: { priorityLevel: 'medium', maxLamports: 200_000 } },
+      }),
+    }),
+  )
+  const j: any = await r.json().catch(() => ({}))
+  if (!r.ok || !j.swapTransaction) throw new Error(`jupiter swap ${r.status}: ${j.error ?? 'no transaction'}`)
+  return { swapTransaction: j.swapTransaction, lastValidBlockHeight: j.lastValidBlockHeight }
 }

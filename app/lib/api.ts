@@ -77,7 +77,36 @@ async function snap(base64Jpeg: string, mode: 'product' | 'receipt'): Promise<Sn
   }
 }
 
+export type PreparedBuy = {
+  swapTransaction: string // base64, unsigned
+  lastValidBlockHeight: number
+  brand: string
+  symbol: string
+  issuer: string
+  amountUsd: number
+  outAmountUi: number
+  pricePerToken: number | null
+  priceImpactPct: number
+  slippageBps: number
+  route: string[]
+}
+export type OrderStatus = { status: 'PENDING' | 'CONFIRMED' | 'FAILED'; error?: string }
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const r = await fetch(API_BASE + path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(45_000),
+  })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(j.error ?? `Server error ${r.status}`)
+  return j as T
+}
+
 export const api = {
+  prepareBuy: (wallet: string, mint: string, amountUsd: number) => post<PreparedBuy>('/orders/prepare-swap', { wallet, mint, amountUsd }),
+  orderStatus: (signature: string) => post<OrderStatus>('/orders/confirm', { signature }),
   snap,
   searchBrands: (q: string) => get<BrandHit[]>(`/brands/search?q=${encodeURIComponent(q)}`),
   verdict: (rwaId: string, amountUsd: number) => get<Verdict>(`/verdict/${encodeURIComponent(rwaId)}?amountUsd=${amountUsd}`),

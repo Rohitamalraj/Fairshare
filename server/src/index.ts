@@ -4,6 +4,7 @@ import { logger } from 'hono/logger'
 import { bodyLimit } from 'hono/body-limit'
 import { matchBrand, searchBrands, verdict } from './services/fairEngine.js'
 import { detectBrands, visionConfigured } from './services/vision.js'
+import { confirmOrder, OrderError, prepareSwap } from './services/orders.js'
 
 const app = new Hono()
 app.use(logger())
@@ -75,6 +76,26 @@ app.get('/verdict/:rwaId', async (c) => {
     return c.json({ error: 'market data unavailable, try again' }, 503)
   }
 })
+
+// Buy flow: returns an unsigned swap transaction for the user's wallet to sign; never touches keys.
+async function order(c: Context, fn: (body: any) => Promise<unknown>) {
+  const body = await c.req.json().catch(() => ({}))
+  try {
+    return c.json(await fn(body))
+  } catch (e) {
+    if (e instanceof OrderError) return c.json({ error: e.message }, e.status)
+    console.error('order failed:', (e as Error).message)
+    return c.json({ error: 'could not prepare the buy, try again' }, 502)
+  }
+}
+app.post('/orders/prepare-swap', async (c) =>
+  order(c, async (b) => {
+    const out = await prepareSwap(b)
+    console.log(`prepare-swap: $${out.amountUsd} -> ${out.symbol}, impact ${out.priceImpactPct.toFixed(3)}%`)
+    return out
+  }),
+)
+app.post('/orders/confirm', async (c) => order(c, confirmOrder))
 
 const port = Number(process.env.PORT ?? 8787)
 serve({ fetch: app.fetch, port }, (info) => console.log(`fairshare-server listening on :${info.port}`))
