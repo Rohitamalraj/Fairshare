@@ -1,0 +1,26 @@
+# secrets — never commit
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+google-services.json
+
+# deps / build
+node_modules/
+dist/
+build/
+android/
+ios/
+*.apk
+*.aab
+
+# data
+*.db
+*.db-journal
+server/cache/
+scripts/out/
+
+# misc
+.DS_Store
+*.log
