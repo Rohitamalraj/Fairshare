@@ -40,6 +40,10 @@ export default function HomeScreen() {
         <Text style={s.sipTitle}>My weekly Fair SIP</Text>
         <Text style={s.chev}>›</Text>
       </Pressable>
+      <Pressable style={s.sip} onPress={() => router.push('/proof')} accessibilityLabel="Why the token you pick matters">
+        <Text style={s.sipTitle}>Why the token matters</Text>
+        <Text style={s.chev}>›</Text>
+      </Pressable>
 
       <TextInput
         value={q}

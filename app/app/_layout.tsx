@@ -11,6 +11,7 @@ export default function RootLayout() {
         <Stack.Screen name="snap" options={{ title: 'Snap' }} />
         <Stack.Screen name="verdict/[rwaId]" options={{ title: 'Verdict', headerBackTitle: 'Back' }} />
         <Stack.Screen name="sip" options={{ title: 'My Fair SIP' }} />
+        <Stack.Screen name="proof" options={{ title: 'Why the token matters' }} />
       </Stack>
       <StatusBar style="auto" />
     </AppProviders>

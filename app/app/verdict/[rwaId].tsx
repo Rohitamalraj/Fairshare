@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Stack, useLocalSearchParams } from 'expo-router'
+import { router, Stack, useLocalSearchParams } from 'expo-router'
 import React, { useState } from 'react'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Attribution } from '@/components/attribution'
@@ -142,6 +142,10 @@ export default function VerdictScreen() {
                 <TokenCard key={t.mint} t={t} />
               ))}
 
+            <Text style={s.link} onPress={() => router.push({ pathname: '/proof', params: { rwaId: v.rwaId } })}>
+              Compare what each token costs at $5, $50 and $500 ›
+            </Text>
+
             <View style={s.note}>
               <Text style={s.small}>
                 Price impact is from a live Jupiter quote for ${amount}. “vs last market close” compares to the last price recorded during US
@@ -183,4 +187,5 @@ const s = StyleSheet.create({
   small: { color: colors.muted, fontSize: 12 },
   muted: { color: colors.muted },
   note: { paddingTop: 4 },
+  link: { color: colors.primary, fontWeight: '600' },
 })

@@ -5,6 +5,7 @@ import { bodyLimit } from 'hono/body-limit'
 import { matchBrand, searchBrands, verdict } from './services/fairEngine.js'
 import { detectBrands, visionConfigured } from './services/vision.js'
 import { confirmOrder, OrderError, prepareSwap } from './services/orders.js'
+import { brandProof, marketProof } from './services/proof.js'
 import { BasketError, getBasket, getHistory, removeItem, upsertItem } from './services/basket.js'
 
 const app = new Hono()
@@ -117,6 +118,18 @@ app.delete('/basket', async (c) => {
   const body: any = await c.req.json().catch(() => ({}))
   return sip(c, () => removeItem(body))
 })
+// "Saved by Fairshare": cost of the wrong token vs Fairshare's pick, per brand and market-wide.
+app.get('/proof', (c) => c.json(marketProof()))
+app.get('/proof/:rwaId', async (c) => {
+  try {
+    const p = await brandProof(c.req.param('rwaId'))
+    return p ? c.json(p) : c.json({ error: 'unknown brand' }, 404)
+  } catch (e) {
+    console.error('proof failed:', (e as Error).message)
+    return c.json({ error: 'market data unavailable, try again' }, 503)
+  }
+})
+
 app.get('/history', (c) => sip(c, () => getHistory(c.req.query('wallet'))))
 
 const port = Number(process.env.PORT ?? 8787)

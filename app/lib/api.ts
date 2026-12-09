@@ -115,6 +115,49 @@ export type History = {
   recent: { rwaId: string; symbol: string; usdIn: number; qty: number | null; execPrice: number | null; txSig: string; status: string; at: number }[]
 }
 
+export type ProofRow = { symbol: string; issuer: string; status: TokenStatus; impactPct: number | null; costUsd: number | null }
+export type BrandProof = {
+  rwaId: string
+  brand: string
+  ticker: string
+  amounts: {
+    amountUsd: number
+    tokens: ProofRow[]
+    best: ProofRow | null
+    runnerUp: ProofRow | null
+    savedVsRunnerUpUsd: number | null
+    traps: ProofRow[]
+    noMarket: number
+  }[]
+  asOf: string
+}
+export type MarketProof = {
+  amountUsd: number
+  asOf: string
+  brands: {
+    rwaId: string
+    brand: string
+    tokens: number
+    best: string | null
+    traps: number
+    trapLossUsd: number | null
+    runnerUp: string | null
+    savedVsRunnerUpUsd: number | null
+    noMarket: number
+  }[]
+  totals: {
+    brands: number
+    tokens: number
+    buyableBrands: number
+    traps: number
+    brandsWithTraps: number
+    avgTrapLossUsd: number
+    noMarket: number
+    avgSavedVsRunnerUpUsd: number
+    brandsWithRunnerUp: number
+  }
+}
+
 async function post<T>(path: string, body: unknown, method = 'POST'): Promise<T> {
   const r = await fetch(API_BASE + path, {
     method,
@@ -134,6 +177,8 @@ export const api = {
   basket: (wallet: string) => get<Basket>(`/basket?wallet=${encodeURIComponent(wallet)}`),
   addToSip: (wallet: string, rwaId: string, weeklyUsd: number) => post<{ ok: true }>('/basket', { wallet, rwaId, weeklyUsd }),
   removeFromSip: (wallet: string, rwaId: string) => post<{ ok: true }>('/basket', { wallet, rwaId }, 'DELETE'),
+  marketProof: () => get<MarketProof | { computing: true }>('/proof'),
+  brandProof: (rwaId: string) => get<BrandProof>(`/proof/${encodeURIComponent(rwaId)}`),
   history: (wallet: string) => get<History>(`/history?wallet=${encodeURIComponent(wallet)}`),
   snap,
   searchBrands: (q: string) => get<BrandHit[]>(`/brands/search?q=${encodeURIComponent(q)}`),
