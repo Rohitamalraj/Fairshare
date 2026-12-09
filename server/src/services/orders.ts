@@ -2,6 +2,7 @@
 // with Mobile Wallet Adapter, then asks /orders/confirm for the outcome. The server never sees a private key.
 import { brands, DEFAULTS } from './fairEngine.js'
 import { buildSwap, quoteBuy, USDC } from './jupiter.js'
+import { db } from '../db.js'
 
 const RPC = process.env.SOLANA_RPC_URL?.trim() || 'https://api.mainnet-beta.solana.com'
 export const BUY_LIMITS = { minUsd: 1, maxUsd: 1_000 }
@@ -93,13 +94,54 @@ export async function prepareSwap(input: { wallet?: unknown; mint?: unknown; amo
   }
 }
 
-export async function confirmOrder(input: { signature?: unknown }) {
+/** Tokens actually received, read from the confirmed transaction's balance changes (not trusted from the app). */
+async function receivedQty(sig: string, wallet: string, mint: string): Promise<number | null> {
+  const tx: any = await rpc('getTransaction', [sig, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }])
+  if (!tx?.meta) return null
+  const sum = (list: any[]) =>
+    (list ?? [])
+      .filter((b) => b.owner === wallet && b.mint === mint)
+      .reduce((s, b) => s + Number(b.uiTokenAmount?.uiAmountString ?? b.uiTokenAmount?.uiAmount ?? 0), 0)
+  const q = sum(tx.meta.postTokenBalances) - sum(tx.meta.preTokenBalances)
+  return q > 0 ? q : null
+}
+
+/**
+ * Status of a sent swap. With wallet + mint + amountUsd the buy is recorded for the Fair SIP history:
+ * pending on first sight, then confirmed (with the real quantity from chain) or failed.
+ */
+export async function confirmOrder(input: { signature?: unknown; wallet?: unknown; mint?: unknown; amountUsd?: unknown; rwaId?: unknown }) {
   const sig = input.signature
   if (typeof sig !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(sig)) throw new OrderError('signature is not valid')
+  const amountUsd = Number(input.amountUsd)
+  const found = isAddress(input.mint) ? findToken(input.mint) : null
+  const record =
+    isAddress(input.wallet) && found && amountUsd >= BUY_LIMITS.minUsd && amountUsd <= BUY_LIMITS.maxUsd
+      ? { wallet: input.wallet, mint: input.mint as string, found }
+      : null
+  if (record)
+    db.prepare(
+      `INSERT OR IGNORE INTO buys (wallet, rwa_id, mint, issuer, symbol, usd_in, status, tx_sig, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+    ).run(record.wallet, record.found.brand.rwaId, record.mint, record.found.token.issuer, record.found.token.symbol, amountUsd, sig, Date.now())
+
   const res = await rpc<{ value: any[] }>('getSignatureStatuses', [[sig], { searchTransactionHistory: true }])
   const st = res.value[0]
   if (!st) return { status: 'PENDING' as const }
-  if (st.err) return { status: 'FAILED' as const, error: JSON.stringify(st.err) }
-  if (st.confirmationStatus === 'confirmed' || st.confirmationStatus === 'finalized') return { status: 'CONFIRMED' as const }
-  return { status: 'PENDING' as const }
+  if (st.err) {
+    db.prepare("UPDATE buys SET status = 'failed' WHERE tx_sig = ?").run(sig)
+    return { status: 'FAILED' as const, error: JSON.stringify(st.err) }
+  }
+  if (st.confirmationStatus !== 'confirmed' && st.confirmationStatus !== 'finalized') return { status: 'PENDING' as const }
+
+  let qty: number | null = null
+  if (record) {
+    qty = await receivedQty(sig, record.wallet, record.mint).catch(() => null)
+    db.prepare("UPDATE buys SET status = 'confirmed', qty_ui = ?, exec_price = ? WHERE tx_sig = ? AND status != 'confirmed'").run(
+      qty,
+      qty ? amountUsd / qty : null,
+      sig,
+    )
+  }
+  return { status: 'CONFIRMED' as const, qty }
 }

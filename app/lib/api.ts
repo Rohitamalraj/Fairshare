@@ -90,11 +90,34 @@ export type PreparedBuy = {
   slippageBps: number
   route: string[]
 }
-export type OrderStatus = { status: 'PENDING' | 'CONFIRMED' | 'FAILED'; error?: string }
+export type OrderStatus = { status: 'PENDING' | 'CONFIRMED' | 'FAILED'; error?: string; qty?: number | null }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+export type SipStatus = 'BOUGHT' | 'BUY_NOW' | 'WAIT' | 'MISSED'
+export type SipItem = {
+  rwaId: string
+  brand: string
+  weeklyUsd: number
+  boughtThisWeekUsd: number
+  status: SipStatus
+  level: Verdict['verdict']['level'] | null
+  verdictText: string | null
+  symbol: string | null
+}
+export type Basket = {
+  wallet: string
+  schedule: { buyDow: number; buyTimeUtc: string; cycleStart: string; nextBuyAt: string; windowHours: number }
+  weeklyTotalUsd: number
+  items: SipItem[]
+  attribution: string
+}
+export type History = {
+  holdings: { rwaId: string; symbol: string; issuer: string; mint: string; usdIn: number; qty: number | null; buys: number }[]
+  recent: { rwaId: string; symbol: string; usdIn: number; qty: number | null; execPrice: number | null; txSig: string; status: string; at: number }[]
+}
+
+async function post<T>(path: string, body: unknown, method = 'POST'): Promise<T> {
   const r = await fetch(API_BASE + path, {
-    method: 'POST',
+    method,
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(45_000),
@@ -106,7 +129,12 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
 export const api = {
   prepareBuy: (wallet: string, mint: string, amountUsd: number) => post<PreparedBuy>('/orders/prepare-swap', { wallet, mint, amountUsd }),
-  orderStatus: (signature: string) => post<OrderStatus>('/orders/confirm', { signature }),
+  /** Polls a sent swap; with the buy details the server also records it in the Fair SIP history. */
+  orderStatus: (buy: { signature: string; wallet: string; mint: string; amountUsd: number }) => post<OrderStatus>('/orders/confirm', buy),
+  basket: (wallet: string) => get<Basket>(`/basket?wallet=${encodeURIComponent(wallet)}`),
+  addToSip: (wallet: string, rwaId: string, weeklyUsd: number) => post<{ ok: true }>('/basket', { wallet, rwaId, weeklyUsd }),
+  removeFromSip: (wallet: string, rwaId: string) => post<{ ok: true }>('/basket', { wallet, rwaId }, 'DELETE'),
+  history: (wallet: string) => get<History>(`/history?wallet=${encodeURIComponent(wallet)}`),
   snap,
   searchBrands: (q: string) => get<BrandHit[]>(`/brands/search?q=${encodeURIComponent(q)}`),
   verdict: (rwaId: string, amountUsd: number) => get<Verdict>(`/verdict/${encodeURIComponent(rwaId)}?amountUsd=${amountUsd}`),

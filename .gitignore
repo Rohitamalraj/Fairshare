@@ -27,3 +27,6 @@ scripts/out/
 
 # local test photos (personal)
 test-photos/
+
+*.db-wal
+*.db-shm

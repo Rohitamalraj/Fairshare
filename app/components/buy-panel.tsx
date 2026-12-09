@@ -1,6 +1,7 @@
 // Buy flow on the verdict screen: prepare (server builds an unsigned Jupiter swap) → review → the wallet signs
 // and sends via Mobile Wallet Adapter → poll the server until the transaction is confirmed.
 import { getBase64Encoder } from '@solana/kit'
+import { useQueryClient } from '@tanstack/react-query'
 import React, { useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
@@ -28,6 +29,7 @@ function walletMessage(e: unknown) {
 
 export function BuyPanel({ v }: { v: Verdict }) {
   const { account, connect, signAndSendSerialized } = useSeekerWallet()
+  const queryClient = useQueryClient()
   const [step, setStep] = useState<Step>({ kind: 'idle' })
   const best = v.tokens.find((t) => t.mint === v.verdict.recommendedMint)
   if (!best || v.verdict.level === 'AVOID') return null
@@ -62,8 +64,12 @@ export function BuyPanel({ v }: { v: Verdict }) {
     for (let i = 0; i < 30; i++) {
       await new Promise((r) => setTimeout(r, 2000))
       try {
-        const st = await api.orderStatus(sig)
-        if (st.status === 'CONFIRMED') return setStep({ kind: 'done', buy, sig })
+        const st = await api.orderStatus({ signature: sig, wallet: account!.address, mint: best!.mint, amountUsd: buy.amountUsd })
+        if (st.status === 'CONFIRMED') {
+          void queryClient.invalidateQueries({ queryKey: ['basket'] })
+          void queryClient.invalidateQueries({ queryKey: ['history'] })
+          return setStep({ kind: 'done', buy: st.qty ? { ...buy, outAmountUi: st.qty } : buy, sig })
+        }
         if (st.status === 'FAILED')
           return setStep({ kind: 'error', sig, message: 'The swap failed on-chain (price may have moved past 0.5%). Your USDC was not spent.' })
       } catch {}

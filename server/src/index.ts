@@ -5,6 +5,7 @@ import { bodyLimit } from 'hono/body-limit'
 import { matchBrand, searchBrands, verdict } from './services/fairEngine.js'
 import { detectBrands, visionConfigured } from './services/vision.js'
 import { confirmOrder, OrderError, prepareSwap } from './services/orders.js'
+import { BasketError, getBasket, getHistory, removeItem, upsertItem } from './services/basket.js'
 
 const app = new Hono()
 app.use(logger())
@@ -96,6 +97,27 @@ app.post('/orders/prepare-swap', async (c) =>
   }),
 )
 app.post('/orders/confirm', async (c) => order(c, confirmOrder))
+
+// Weekly Fair SIP basket. GET runs a live verdict per item, so it can take a few seconds.
+async function sip(c: Context, fn: () => unknown) {
+  try {
+    return c.json(await fn())
+  } catch (e) {
+    if (e instanceof BasketError) return c.json({ error: e.message }, e.status)
+    console.error('basket failed:', (e as Error).message)
+    return c.json({ error: 'could not load your Fair SIP, try again' }, 502)
+  }
+}
+app.get('/basket', (c) => sip(c, () => getBasket(c.req.query('wallet'))))
+app.post('/basket', async (c) => {
+  const body: any = await c.req.json().catch(() => ({}))
+  return sip(c, () => upsertItem(body))
+})
+app.delete('/basket', async (c) => {
+  const body: any = await c.req.json().catch(() => ({}))
+  return sip(c, () => removeItem(body))
+})
+app.get('/history', (c) => sip(c, () => getHistory(c.req.query('wallet'))))
 
 const port = Number(process.env.PORT ?? 8787)
 serve({ fetch: app.fetch, port }, (info) => console.log(`fairshare-server listening on :${info.port}`))

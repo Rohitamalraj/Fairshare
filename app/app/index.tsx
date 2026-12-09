@@ -36,6 +36,11 @@ export default function HomeScreen() {
         </View>
       </Pressable>
 
+      <Pressable style={s.sip} onPress={() => router.push('/sip')} accessibilityLabel="Open my weekly Fair SIP">
+        <Text style={s.sipTitle}>My weekly Fair SIP</Text>
+        <Text style={s.chev}>›</Text>
+      </Pressable>
+
       <TextInput
         value={q}
         onChangeText={setQ}
@@ -94,6 +99,8 @@ const s = StyleSheet.create({
   snapIcon: { color: '#fff', fontSize: 34 },
   snapTitle: { color: '#fff', fontSize: 18, fontWeight: '800' },
   snapSub: { color: 'rgba(255,255,255,0.85)' },
+  sip: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 12 },
+  sipTitle: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
   input: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },

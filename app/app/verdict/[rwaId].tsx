@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Attribution } from '@/components/attribution'
 import { BuyPanel } from '@/components/buy-panel'
+import { AddToSip } from '@/components/add-to-sip'
 import { api, TokenRow, Verdict } from '@/lib/api'
 import { colors, levelStyle } from '@/constants/theme'
 
@@ -73,8 +74,10 @@ function Stat({ label, value, warn }: { label: string; value: string; warn?: boo
 }
 
 export default function VerdictScreen() {
-  const { rwaId } = useLocalSearchParams<{ rwaId: string }>()
-  const [amount, setAmount] = useState(5)
+  const { rwaId, amount: amountParam } = useLocalSearchParams<{ rwaId: string; amount?: string }>()
+  const initial = Number(amountParam) > 0 ? Number(amountParam) : 5
+  const [amount, setAmount] = useState(initial)
+  const amounts = AMOUNTS.includes(initial) ? AMOUNTS : [...AMOUNTS, initial].sort((a, b) => a - b)
   const q = useQuery({ queryKey: ['verdict', rwaId, amount], queryFn: () => api.verdict(rwaId, amount), staleTime: 30_000 })
   const v = q.data
   const lv = v ? levelStyle[v.verdict.level] : null
@@ -89,7 +92,7 @@ export default function VerdictScreen() {
       >
         <View style={s.amounts}>
           <Text style={s.muted}>Buy amount</Text>
-          {AMOUNTS.map((a) => (
+          {amounts.map((a) => (
             <Pressable key={a} onPress={() => setAmount(a)} style={[s.amt, a === amount && s.amtOn]}>
               <Text style={[s.amtText, a === amount && { color: '#fff' }]}>${a}</Text>
             </Pressable>
@@ -122,6 +125,7 @@ export default function VerdictScreen() {
             ))}
 
             <BuyPanel key={`${v.rwaId}:${v.amountUsd}`} v={v} />
+            <AddToSip rwaId={v.rwaId} brand={v.brand} />
 
             <Text style={s.small}>
               {MARKET_LABEL[v.marketStatus]}
