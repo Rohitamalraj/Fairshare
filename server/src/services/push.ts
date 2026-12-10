@@ -9,7 +9,10 @@ type ServiceAccount = { project_id: string; client_email: string; private_key: s
 const SA_PATH = process.env.FIREBASE_SERVICE_ACCOUNT?.trim() || './firebase-service-account.json'
 let sa: ServiceAccount | null = null
 try {
-  if (existsSync(SA_PATH)) sa = JSON.parse(readFileSync(SA_PATH, 'utf8'))
+  // On a host, paste the key as FIREBASE_SERVICE_ACCOUNT_JSON (raw JSON or base64); locally, use the file.
+  const inline = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim()
+  if (inline) sa = JSON.parse(inline.startsWith('{') ? inline : Buffer.from(inline, 'base64').toString('utf8'))
+  else if (existsSync(SA_PATH)) sa = JSON.parse(readFileSync(SA_PATH, 'utf8'))
 } catch {
   sa = null
 }
