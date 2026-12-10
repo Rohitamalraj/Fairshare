@@ -190,6 +190,8 @@ export const api = {
   addToSip: (wallet: string, rwaId: string, weeklyUsd: number) => post<{ ok: true }>('/basket', { wallet, rwaId, weeklyUsd }),
   removeFromSip: (wallet: string, rwaId: string) => post<{ ok: true }>('/basket', { wallet, rwaId }, 'DELETE'),
   market: () => get<Market>('/market'),
+  registerPush: (wallet: string, token: string) => post<{ ok: true; enabled: boolean }>('/push/register', { wallet, token }),
+  testPush: (wallet: string) => post<{ ok: true }>('/push/test', { wallet }),
   marketProof: () => get<MarketProof | { computing: true }>('/proof'),
   brandProof: (rwaId: string) => get<BrandProof>(`/proof/${encodeURIComponent(rwaId)}`),
   history: (wallet: string) => get<History>(`/history?wallet=${encodeURIComponent(wallet)}`),

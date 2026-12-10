@@ -7,7 +7,9 @@ import { detectBrands, visionConfigured } from './services/vision.js'
 import { confirmOrder, OrderError, prepareSwap } from './services/orders.js'
 import { brandProof, marketProof } from './services/proof.js'
 import { market, tokenLogos as tokenLogos_ } from './services/market.js'
-import { BasketError, getBasket, getHistory, removeItem, upsertItem } from './services/basket.js'
+import { pushConfigured, registerPushToken, sendPush } from './services/push.js'
+import { startScheduler } from './jobs/scheduler.js'
+import { requireWallet, BasketError, getBasket, getHistory, removeItem, upsertItem } from './services/basket.js'
 
 const app = new Hono()
 app.use(logger())
@@ -142,7 +144,38 @@ app.get('/proof/:rwaId', async (c) => {
   }
 })
 
+// Push: the app registers its Firebase device token; /push/test sends a sample alert (for demos).
+app.post('/push/register', async (c) => {
+  const b: any = await c.req.json().catch(() => ({}))
+  try {
+    registerPushToken(requireWallet(b.wallet), b.token)
+    return c.json({ ok: true, enabled: pushConfigured() })
+  } catch (e) {
+    return c.json({ error: (e as Error).message }, 400)
+  }
+})
+app.post('/push/test', async (c) => {
+  const b: any = await c.req.json().catch(() => ({}))
+  try {
+    const wallet = requireWallet(b.wallet)
+    if (!pushConfigured()) return c.json({ error: 'push is not configured on this server' }, 503)
+    const basket = await getBasket(wallet)
+    const i = basket.items.find((x) => x.status === 'BUY_NOW') ?? basket.items[0]
+    const ok = await sendPush(
+      wallet,
+      i
+        ? { title: `Fair price now: buy $${i.weeklyUsd} of ${i.brand}?`, body: `${i.verdictText ?? ''} Tap to review.`.trim(), data: { rwaId: i.rwaId, amount: String(i.weeklyUsd) } }
+        : { title: 'Fairshare alerts are on', body: 'We will tell you when a brand in your Fair SIP is at a fair price.' },
+    )
+    return ok ? c.json({ ok: true }) : c.json({ error: 'no push token for this wallet yet; open the app and allow notifications' }, 409)
+  } catch (e) {
+    console.error('push test failed:', (e as Error).message)
+    return c.json({ error: 'could not send the test notification' }, 502)
+  }
+})
+
 app.get('/history', (c) => sip(c, () => getHistory(c.req.query('wallet'))))
 
 const port = Number(process.env.PORT ?? 8787)
 serve({ fetch: app.fetch, port }, (info) => console.log(`fairshare-server listening on :${info.port}`))
+startScheduler()

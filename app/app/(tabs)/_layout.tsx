@@ -6,6 +6,8 @@ import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { IconName, Ionicons, Pressy } from '@/components/ui'
 import { colors, fonts } from '@/constants/theme'
+import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { usePushBridge } from '@/lib/push'
 
 type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0]
 
@@ -58,6 +60,8 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
 }
 
 export default function TabsLayout() {
+  const { account } = useSeekerWallet()
+  usePushBridge(account?.address)
   return (
     <Tabs tabBar={(p) => <TabBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
       <Tabs.Screen name="index" />

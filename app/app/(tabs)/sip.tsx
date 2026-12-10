@@ -10,6 +10,45 @@ import { Badge, Button, Card, ErrorNote, FadeIn, IconName, Ionicons, Loading, Pr
 import { colors, TAB_SPACE } from '@/constants/theme'
 import { Logo, useMarket } from '@/components/market'
 import { api, SipItem, SipStatus } from '@/lib/api'
+import { enablePush, pushPermission } from '@/lib/push'
+
+/** Fair-price alerts: asks for notification permission, registers this phone, then offers a test alert. */
+function AlertsCard({ wallet }: { wallet: string }) {
+  const perm = useQuery({ queryKey: ['push-perm'], queryFn: pushPermission })
+  const qc = useQueryClient()
+  const turnOn = useMutation({
+    mutationFn: () => enablePush(wallet, true),
+    onSuccess: (ok) => {
+      void qc.invalidateQueries({ queryKey: ['push-perm'] })
+      if (!ok) Alert.alert('Notifications are off', 'Allow notifications for Fairshare in Settings to get fair-price alerts.', [
+        { text: 'Not now' },
+        { text: 'Open Settings', onPress: () => void Linking.openSettings() },
+      ])
+    },
+    onError: (e) => Alert.alert('Could not turn on alerts', String((e as Error).message ?? e)),
+  })
+  const test = useMutation({
+    mutationFn: () => api.testPush(wallet),
+    onError: (e) => Alert.alert('Test alert failed', String((e as Error).message ?? e)),
+  })
+  const on = perm.data === 'granted'
+  return (
+    <Card index={1}>
+      <Row
+        icon={on ? 'notifications' : 'notifications-outline'}
+        title={on ? 'Fair-price alerts on' : 'Get fair-price alerts'}
+        subtitle={on ? 'We ping you when a brand in your plan is at a fair price.' : 'One tap when it’s a good moment to buy. No spam.'}
+      />
+      <View style={{ marginTop: 12 }}>
+        {on ? (
+          <Button kind="secondary" icon="paper-plane-outline" title={test.isSuccess ? 'Sent. Check your notifications' : 'Send a test alert'} loading={test.isPending} onPress={() => test.mutate()} />
+        ) : (
+          <Button icon="notifications-outline" title="Turn on alerts" loading={turnOn.isPending} onPress={() => turnOn.mutate()} />
+        )}
+      </View>
+    </Card>
+  )
+}
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -100,6 +139,8 @@ export default function SipScreen() {
                 </Txt>
               </View>
             </Card>
+
+            <AlertsCard wallet={account.address} />
 
             {b.items.length === 0 ? (
               <Card index={1} style={s.empty}>

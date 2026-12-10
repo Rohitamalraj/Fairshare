@@ -3,6 +3,7 @@
 import { brands, DEFAULTS } from './fairEngine.js'
 import { buildSwap, quoteBuy, USDC } from './jupiter.js'
 import { db } from '../db.js'
+import { sendOnce } from './push.js'
 
 const RPC = process.env.SOLANA_RPC_URL?.trim() || 'https://api.mainnet-beta.solana.com'
 export const BUY_LIMITS = { minUsd: 1, maxUsd: 1_000 }
@@ -142,6 +143,12 @@ export async function confirmOrder(input: { signature?: unknown; wallet?: unknow
       qty ? amountUsd / qty : null,
       sig,
     )
+    // Receipt push (once per transaction); fire-and-forget so confirmation never waits on Firebase.
+    void sendOnce(record.wallet, 'bought', sig, {
+      title: `Bought ${qty ? `${qty.toPrecision(4)} ` : ''}${record.found.token.symbol}`,
+      body: `$${amountUsd.toFixed(2)} of ${record.found.brand.brand} at a fair price. Signed on your phone.`,
+      data: { rwaId: record.found.brand.rwaId },
+    }).catch(() => {})
   }
   return { status: 'CONFIRMED' as const, qty }
 }

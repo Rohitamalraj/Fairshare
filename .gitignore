@@ -30,3 +30,7 @@ test-photos/
 
 *.db-wal
 *.db-shm
+
+# Firebase service account (server push credentials)
+firebase-service-account*.json
+*-firebase-adminsdk-*.json
