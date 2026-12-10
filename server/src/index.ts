@@ -1,4 +1,5 @@
 import { serve } from '@hono/node-server'
+import { readFileSync } from 'node:fs'
 import { Hono, type Context } from 'hono'
 import { logger } from 'hono/logger'
 import { bodyLimit } from 'hono/body-limit'
@@ -15,6 +16,9 @@ const app = new Hono()
 app.use(logger())
 
 app.get('/health', (c) => c.json({ ok: true, version: '0.2.0' }))
+// Shown in the wallet's consent sheet: the identity uri points here once the API is hosted.
+const ICON = readFileSync(new URL('../public/icon.png', import.meta.url))
+app.get('/icon.png', (c) => c.body(ICON, 200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' }))
 
 app.get('/brands/search', (c) => c.json(searchBrands(c.req.query('q') ?? '')))
 

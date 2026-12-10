@@ -22,9 +22,17 @@ type Step =
 const QUOTE_MAX_AGE_MS = 30_000 // older quotes are rebuilt before signing
 const fmtTokens = (x: number) => (x >= 1 ? x.toFixed(4) : x.toPrecision(4))
 
-function walletMessage(e: unknown) {
+/** Seeker Connect error codes: `cancelled` is a normal outcome (null = say nothing). */
+function walletMessage(e: unknown, afterSend = false): string | null {
+  const code = (e as { code?: string })?.code
   const m = (e as Error)?.message ?? String(e)
-  if (/declin|reject|cancel/i.test(m)) return 'You cancelled in the wallet. Nothing was bought.'
+  if (code === 'cancelled') return null
+  // After signAndSend the swap may still have landed; never invite an immediate retry.
+  if (code === 'session-closed' && afterSend)
+    return 'The wallet closed before replying, so your buy may still have gone through. Check Portfolio or your wallet before trying again.'
+  if (code === 'authorization-declined' || code === 'request-declined' || /declin|reject/i.test(m))
+    return 'You declined in the wallet. Nothing was bought.'
+  if (code === 'association-failed') return 'Couldn’t reach your wallet. Open it once, then try again.'
   if (/no wallet|not found|ActivityNotFound/i.test(m)) return 'No wallet app found. Install or open your wallet, then try again.'
   return m
 }
@@ -59,7 +67,8 @@ export function BuyPanel({ v }: { v: Verdict }) {
     try {
       sig = await signAndSendSerialized(new Uint8Array(getBase64Encoder().encode(buy.swapTransaction)))
     } catch (e) {
-      setStep({ kind: 'error', message: walletMessage(e) })
+      const message = walletMessage(e, true)
+      setStep(message ? { kind: 'error', message } : { kind: 'review', buy, at: 0 }) // at 0 → re-quote on next tap
       return
     }
     setStep({ kind: 'confirming', buy, sig })
@@ -102,7 +111,8 @@ export function BuyPanel({ v }: { v: Verdict }) {
               setStep({ kind: 'idle' })
               connect().catch((e) => {
                 console.warn('wallet connect failed', e)
-                setStep({ kind: 'error', message: walletMessage(e) })
+                const message = walletMessage(e)
+                if (message) setStep({ kind: 'error', message })
               })
             }}
           />
