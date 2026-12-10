@@ -50,7 +50,7 @@ export default function RootLayout() {
         <Stack.Screen name="verdict/[rwaId]" options={{ title: '' }} />
         <Stack.Screen name="proof/[rwaId]" options={{ title: '' }} />
       </Stack>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
     </AppProviders>
   )
 }

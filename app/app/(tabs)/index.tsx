@@ -45,7 +45,7 @@ export default function MarketsScreen() {
       <ScrollView
         contentContainerStyle={s.content}
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl tintColor={colors.ink} refreshing={m.isRefetching} onRefresh={() => void m.refetch()} />}
+        refreshControl={<RefreshControl tintColor={colors.lime} refreshing={m.isRefetching} onRefresh={() => void m.refetch()} />}
       >
         {/* Header */}
         <FadeIn style={s.header}>
@@ -73,7 +73,7 @@ export default function MarketsScreen() {
                   Own it.
                 </Txt>
               </Txt>
-              <Txt style={{ color: '#BDB8AC' }}>Point at anything you buy. We find the stock and the fairest way to own it.</Txt>
+              <Txt style={{ color: colors.muted }}>Point at anything you buy. We find the stock and the fairest way to own it.</Txt>
             </View>
             <View style={s.heroBtn}>
               <Ionicons name="scan" size={30} color={colors.ink} />
@@ -167,7 +167,7 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   status: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
   dot: { width: 7, height: 7, borderRadius: 4 },
-  hero: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, backgroundColor: colors.ink, borderRadius: radius.xl, padding: 20 },
+  hero: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, backgroundColor: colors.raised, borderRadius: radius.xl, padding: 20, borderWidth: 1, borderColor: '#2A2F17' },
   heroBtn: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 16, borderWidth: 1, borderColor: colors.border },
   input: { flex: 1, paddingVertical: 12, fontSize: 15, fontFamily: fonts.regular, color: colors.text },

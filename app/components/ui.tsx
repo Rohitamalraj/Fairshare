@@ -155,8 +155,8 @@ export function Tile({ icon, label, onPress, accent }: { icon: IconName; label: 
 }
 
 // ── Monogram avatar with a pastel colour picked from the name ───────────────
-const PASTELS = ['#E9E4FF', '#DFF3FF', '#FFE6EC', '#E2F7E8', '#FFF1D9', '#E8EEFF', '#F3E6FF']
-const INKS = ['#5A4BD6', '#1D6FA3', '#B23A5E', '#1E7D45', '#9A5B00', '#3653C9', '#7A3FB8']
+const PASTELS = ['#241F45', '#142B3A', '#3A1824', '#14301F', '#33260E', '#1B2445', '#2D1C40']
+const INKS = ['#B3A8FF', '#7CC8F2', '#FF9DB8', '#7EE0A6', '#F5C46A', '#9DB2FF', '#D3A8FF']
 export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
   let h = 0
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0
@@ -246,11 +246,11 @@ export function Pills<T extends string | number>({
           <Pressy
             key={String(o.value)}
             onPress={() => onChange(o.value)}
-            style={[s.pill, on && { backgroundColor: dark ? colors.lime : colors.ink }]}
+            style={[s.pill, on && { backgroundColor: colors.lime }]}
             accessibilityLabel={label ? label(o.value) : o.label}
             accessibilityState={{ selected: on }}
           >
-            <Text style={[s.pillText, { color: on ? (dark ? colors.ink : '#fff') : dark ? '#fff' : colors.muted }]}>{o.label}</Text>
+            <Text style={[s.pillText, { color: on ? colors.ink : dark ? '#fff' : colors.muted }]}>{o.label}</Text>
           </Pressy>
         )
       })}
@@ -316,7 +316,7 @@ const s = StyleSheet.create({
   badgeText: { fontFamily: fonts.bold, fontSize: 12 },
   pills: { flexDirection: 'row', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, padding: 4, gap: 2, alignSelf: 'flex-start' },
   pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill },
-  pillShadow: { shadowColor: '#2A1F66', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  pillShadow: { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   pillText: { fontFamily: fonts.displayMedium, fontSize: 14 },
   section: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 8 },
   link: { fontFamily: fonts.semibold, fontSize: 14, color: colors.primaryDeep },

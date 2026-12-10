@@ -40,8 +40,8 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           if (route && !on) navigateToTab(route.key)
         }}
       >
-        <Ionicons name={on ? it.iconOn : it.icon} size={21} color={on ? colors.lime : '#8E8A80'} />
-        <Text style={[s.label, { color: on ? '#fff' : '#8E8A80' }]}>{it.label}</Text>
+        <Ionicons name={on ? it.iconOn : it.icon} size={21} color={on ? colors.lime : colors.muted} />
+        <Text style={[s.label, { color: on ? '#fff' : colors.muted }]}>{it.label}</Text>
       </Pressy>
     )
   }
@@ -77,7 +77,9 @@ const s = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.ink,
+    backgroundColor: colors.raised,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#2E2E33',
     borderRadius: 999,
     paddingVertical: 8,
     paddingHorizontal: 6,

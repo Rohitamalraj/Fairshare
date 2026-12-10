@@ -26,7 +26,7 @@ export default function PortfolioScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top']}>
       <ScrollView
         contentContainerStyle={s.content}
-        refreshControl={<RefreshControl tintColor={colors.ink} refreshing={history.isRefetching} onRefresh={() => void history.refetch()} />}
+        refreshControl={<RefreshControl tintColor={colors.lime} refreshing={history.isRefetching} onRefresh={() => void history.refetch()} />}
       >
         <FadeIn>
           <Txt v="h1">Portfolio</Txt>
@@ -153,10 +153,10 @@ export default function PortfolioScreen() {
 
 const s = StyleSheet.create({
   content: { padding: 16, gap: 12, paddingBottom: TAB_SPACE },
-  wallet: { backgroundColor: colors.ink, borderRadius: radius.xl, padding: 18, gap: 18 },
+  wallet: { backgroundColor: colors.raised, borderWidth: 1, borderColor: '#2A2F17', borderRadius: radius.xl, padding: 18, gap: 18 },
   walletHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   walletIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },
-  copy: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#2A2A2C', alignItems: 'center', justifyContent: 'center' },
+  copy: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.tile, alignItems: 'center', justifyContent: 'center' },
   walletStats: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   disconnect: { borderWidth: 1, borderColor: '#3A3A3C', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },

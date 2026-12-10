@@ -1,34 +1,35 @@
-// Fairshare design tokens: warm paper + ink, a lime highlight, money green / signal red.
+// Fairshare design tokens, dark: near-black ink, warm paper text, a lime highlight, money green / signal red.
 // Headings and numbers in Space Grotesk; body in Inter.
 
 export const colors = {
-  bg: '#F4F1EA', // warm paper
-  card: '#FFFFFF',
-  tile: '#ECE8DE', // quiet surfaces: chips, inputs, stat wells
-  tilePressed: '#E2DDD0',
-  text: '#0F0F10', // ink
-  muted: '#6A665D',
-  faint: '#A39E92',
-  border: '#E4DFD3',
+  bg: '#0A0A0B', // ink
+  card: '#141416',
+  raised: '#1A1A1D', // hero cards, tab bar: one step above cards
+  tile: '#1F1F23', // quiet surfaces: chips, inputs, stat wells
+  tilePressed: '#2A2A2F',
+  text: '#F4F1EA', // warm paper
+  muted: '#9B978D',
+  faint: '#5F5C56',
+  border: '#232327',
 
-  ink: '#0F0F10',
+  ink: '#0A0A0B', // for text and icons sitting on lime
   lime: '#D5F55B', // signature highlight
-  limeSoft: '#F1FBD0',
+  limeSoft: '#1E230C',
 
-  primary: '#0F0F10', // primary buttons: ink with white text
-  onPrimary: '#FFFFFF',
-  primaryDeep: '#0B7A4B', // links and accents on white
-  primarySoft: '#E5F4EA',
+  primary: '#D5F55B', // primary buttons: lime with ink text
+  onPrimary: '#0A0A0B',
+  primaryDeep: '#D5F55B', // links and accents
+  primarySoft: '#21270D',
 
-  up: '#0A8A4C',
-  down: '#D4412C',
+  up: '#3DDC84',
+  down: '#FF6B5A',
 
-  fair: '#0A8A4C',
-  fairBg: '#E3F4E8',
-  caution: '#9A6200',
-  cautionBg: '#FCEFD2',
-  avoid: '#C8372A',
-  avoidBg: '#FBE6E2',
+  fair: '#3DDC84',
+  fairBg: '#0F2619',
+  caution: '#F5B841',
+  cautionBg: '#2A210E',
+  avoid: '#FF6B5A',
+  avoidBg: '#2D1411',
 }
 
 export const radius = { sm: 10, md: 14, lg: 22, xl: 30, pill: 999 }

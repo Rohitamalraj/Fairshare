@@ -33,20 +33,20 @@ function AlertsCard({ wallet }: { wallet: string }) {
   })
   const on = perm.data === 'granted'
   return (
-    <Card index={1}>
+    <FadeIn style={{ gap: 12 }}>
       <Row
         icon={on ? 'notifications' : 'notifications-outline'}
         title={on ? 'Fair-price alerts on' : 'Get fair-price alerts'}
         subtitle={on ? 'We ping you when a brand in your plan is at a fair price.' : 'One tap when it’s a good moment to buy. No spam.'}
       />
-      <View style={{ marginTop: 12 }}>
+      <View>
         {on ? (
           <Button kind="secondary" icon="paper-plane-outline" title={test.isSuccess ? 'Sent. Check your notifications' : 'Send a test alert'} loading={test.isPending} onPress={() => test.mutate()} />
         ) : (
           <Button icon="notifications-outline" title="Turn on alerts" loading={turnOn.isPending} onPress={() => turnOn.mutate()} />
         )}
       </View>
-    </Card>
+    </FadeIn>
   )
 }
 
