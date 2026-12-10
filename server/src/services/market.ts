@@ -58,7 +58,7 @@ export async function market(): Promise<{ brands: MarketBrand[]; marketStatus: s
       tokens: b.tokens.length,
     }
   })
-  return { brands: out, marketStatus: marketStatus(), asOf: new Date().toISOString(), attribution: 'Data by Coingecko API' }
+  return { brands: out, marketStatus: marketStatus(), asOf: new Date().toISOString(), attribution: 'Powered by Coingecko API' }
 }
 
 /** Logo per token coin id, for token cards on the verdict screen. */

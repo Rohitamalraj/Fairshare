@@ -38,7 +38,7 @@ Fairshare does that homework for you before every buy, and shows its working.
  │ Camera / Snap ────────────────┼── photo ─▶│ Vision (Groq → Gemini →         │
  │                               │           │   OpenRouter fallback chain)    │
  │ Verdict, Proof, Markets ◀─────┼── JSON ───│ Fair engine: Jupiter quotes,    │
- │                               │           │   CoinGecko prices, market hrs  │
+ │                               │           │   Coingecko prices, market hrs  │
  │ Buy: sign with your wallet    │           │ Orders: unsigned Jupiter swap,  │
  │   (Mobile Wallet Adapter) ────┼── sig ───▶│   confirm on-chain              │
  │                               │           │ Fair SIP: SQLite + scheduler    │
@@ -60,7 +60,7 @@ npm install
 npm run dev               # http://localhost:8787
 ```
 
-You need, at minimum, a CoinGecko key, a Solana RPC URL, and one vision key (Groq, Gemini or OpenRouter all work on free tiers). Push alerts need a Firebase service-account key (see `.env.example`).
+You need, at minimum, a Coingecko key, a Solana RPC URL, and one vision key (Groq, Gemini or OpenRouter all work on free tiers). Push alerts need a Firebase service-account key (see `.env.example`).
 
 **App** (Android device or emulator):
 
@@ -86,6 +86,6 @@ To point the app at a deployed server, set `EXPO_PUBLIC_API_BASE_URL` in `app/.e
 
 ## Built with
 
-Expo · React Native · Reanimated · Mobile Wallet Adapter (Seeker Connect) · @solana/kit · Jupiter · CoinGecko · Hono · SQLite · Firebase Cloud Messaging · Groq, Gemini and OpenRouter vision models
+Expo · React Native · Reanimated · Mobile Wallet Adapter (Seeker Connect) · @solana/kit · Jupiter · Coingecko · Hono · SQLite · Firebase Cloud Messaging · Groq, Gemini and OpenRouter vision models
 
-Market data from CoinGecko. Swaps routed by Jupiter. Not investment advice.
+Market data [Powered by Coingecko API](https://www.coingecko.com/en/api/). Swaps routed by Jupiter. Not investment advice.

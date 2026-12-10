@@ -78,7 +78,7 @@ export async function getBasket(walletIn: unknown) {
     schedule: { buyDow: u.buy_dow, buyTimeUtc: u.buy_time_utc, cycleStart: new Date(start).toISOString(), nextBuyAt: new Date(start + WEEK_MS).toISOString(), windowHours: WINDOW_MS / 3600_000 },
     weeklyTotalUsd: items.reduce((s, i) => s + i.weeklyUsd, 0),
     items,
-    attribution: 'Data by Coingecko API',
+    attribution: 'Powered by Coingecko API',
   }
 }
 

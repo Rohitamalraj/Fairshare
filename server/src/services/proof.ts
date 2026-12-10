@@ -58,7 +58,7 @@ export async function brandProof(rwaId: string) {
   if (!b) return null
   const amounts = []
   for (const a of AMOUNTS) amounts.push(await atAmount(rwaId, a)) // serial: Jupiter quotes are queued anyway
-  const value = { rwaId, brand: b.brand, ticker: b.ticker, amounts: amounts.filter(Boolean), asOf: new Date().toISOString(), attribution: 'Data by Coingecko API' }
+  const value = { rwaId, brand: b.brand, ticker: b.ticker, amounts: amounts.filter(Boolean), asOf: new Date().toISOString(), attribution: 'Powered by Coingecko API' }
   brandCache.set(rwaId, { at: Date.now(), value })
   return value
 }
@@ -129,7 +129,7 @@ async function computeMarket() {
         avgSavedVsRunnerUpUsd: avg(withRunnerUp.map((r) => r.savedVsRunnerUpUsd!)),
         brandsWithRunnerUp: withRunnerUp.length,
       },
-      attribution: 'Data by Coingecko API',
+      attribution: 'Powered by Coingecko API',
     },
   }
 }

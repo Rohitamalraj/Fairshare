@@ -36,4 +36,4 @@ export async function cg<T = any>(path: string, ttlSec: number): Promise<{ data:
   } finally { inflight.delete(path) }
 }
 
-export const ATTRIBUTION = 'Data by Coingecko API'
+export const ATTRIBUTION = 'Powered by Coingecko API'
