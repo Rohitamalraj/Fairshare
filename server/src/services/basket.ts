@@ -37,7 +37,7 @@ export function cycleStart(u: Pick<User, 'buy_dow' | 'buy_time_utc'>, now = Date
   return start
 }
 
-export type ItemStatus = 'BOUGHT' | 'BUY_NOW' | 'WAIT' | 'MISSED'
+export type ItemStatus = 'BOUGHT' | 'BUY_NOW' | 'WAIT' | 'MISSED' | 'NEXT_WEEK'
 
 export async function getBasket(walletIn: unknown) {
   const wallet = requireWallet(walletIn)
@@ -45,8 +45,8 @@ export async function getBasket(walletIn: unknown) {
   const now = Date.now()
   const start = cycleStart(u, now)
   const rows = db
-    .prepare('SELECT rwa_id, brand, weekly_usd FROM basket_items WHERE wallet = ? AND active = 1 ORDER BY created_at')
-    .all(wallet) as { rwa_id: string; brand: string; weekly_usd: number }[]
+    .prepare('SELECT rwa_id, brand, weekly_usd, created_at FROM basket_items WHERE wallet = ? AND active = 1 ORDER BY created_at')
+    .all(wallet) as { rwa_id: string; brand: string; weekly_usd: number; created_at: number }[]
   const boughtStmt = db.prepare(
     "SELECT COALESCE(SUM(usd_in), 0) AS usd FROM buys WHERE wallet = ? AND rwa_id = ? AND side = 'buy' AND status = 'confirmed' AND created_at >= ?",
   )
@@ -68,8 +68,10 @@ export async function getBasket(walletIn: unknown) {
     } catch {
       // market data down: show the item without a verdict rather than failing the whole basket
     }
+    // Added after this week's window closed: it starts next cycle rather than counting as skipped.
+    const closed = now - start > WINDOW_MS
     const status: ItemStatus =
-      boughtUsd + 1e-6 >= r.weekly_usd ? 'BOUGHT' : now - start > WINDOW_MS ? 'MISSED' : level === 'FAIR' ? 'BUY_NOW' : 'WAIT'
+      boughtUsd + 1e-6 >= r.weekly_usd ? 'BOUGHT' : closed && r.created_at > start + WINDOW_MS ? 'NEXT_WEEK' : closed ? 'MISSED' : level === 'FAIR' ? 'BUY_NOW' : 'WAIT'
     items.push({ rwaId: r.rwa_id, brand: r.brand, weeklyUsd: r.weekly_usd, boughtThisWeekUsd: boughtUsd, status, level, verdictText: text, symbol })
   }
 

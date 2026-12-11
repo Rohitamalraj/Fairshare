@@ -158,7 +158,7 @@ export type Portfolio = {
   asOf: string
 }
 
-export type SipStatus = 'BOUGHT' | 'BUY_NOW' | 'WAIT' | 'MISSED'
+export type SipStatus = 'BOUGHT' | 'BUY_NOW' | 'WAIT' | 'MISSED' | 'NEXT_WEEK'
 export type SipItem = {
   rwaId: string
   brand: string

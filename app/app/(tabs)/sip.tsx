@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import React from 'react'
-import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
+import { Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Attribution } from '@/components/attribution'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
@@ -59,6 +59,7 @@ const STATUS: Record<SipStatus, { text: string; fg: string; bg: string; icon: Ic
   WAIT: { text: 'Waiting for a fair price', fg: colors.caution, bg: colors.cautionBg, icon: 'time-outline' },
   BOUGHT: { text: 'Bought this week', fg: colors.fair, bg: colors.fairBg, icon: 'checkmark-circle' },
   MISSED: { text: 'Skipped this week', fg: colors.muted, bg: colors.tile, icon: 'remove-circle-outline' },
+  NEXT_WEEK: { text: 'Starts next cycle', fg: colors.muted, bg: colors.tile, icon: 'time-outline' },
 }
 
 const localTime = (iso: string) =>
@@ -121,14 +122,19 @@ export default function SipScreen() {
                 ${b.weeklyTotalUsd.toFixed(0)}
               </Txt>
               <Txt style={{ color: colors.onPrimary }}>
-                {b.items.length} brand{b.items.length === 1 ? '' : 's'} · {DAYS[b.schedule.buyDow]}s at{' '}
+                {b.items.length} brand{b.items.length === 1 ? '' : 's'} · {DAYS[new Date(b.schedule.cycleStart).getDay()]}s at{' '}
                 {new Date(b.schedule.cycleStart).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
               </Txt>
               <View style={s.next}>
                 <Ionicons name="calendar-outline" size={14} color={colors.onPrimary} />
-                <Txt v="caption" style={{ color: colors.onPrimary }}>
+                <Txt v="caption" style={{ color: colors.onPrimary, flex: 1 }}>
                   Next cycle {localTime(b.schedule.nextBuyAt)}
                 </Txt>
+                <Pressable onPress={() => router.push('/settings')} hitSlop={10} accessibilityRole="button">
+                  <Txt v="caption" style={{ color: colors.onPrimary, textDecorationLine: 'underline', fontWeight: '700' }}>
+                    Change day
+                  </Txt>
+                </Pressable>
               </View>
             </Card>
 
