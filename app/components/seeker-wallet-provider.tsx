@@ -82,6 +82,16 @@ export function SeekerWalletProvider({
       return account
     }
 
+    // Phantom rejects sign-and-send without minContextSlot (Solflare tolerates it), so always send the current slot.
+    async function sendOptions() {
+      try {
+        const slot = await client.rpc.getSlot({ commitment: 'confirmed' }).send()
+        return { minContextSlot: Number(slot) }
+      } catch {
+        return undefined
+      }
+    }
+
     return {
       account,
       chain,
@@ -107,12 +117,12 @@ export function SeekerWalletProvider({
           compileTransaction,
         )
         const payload = new Uint8Array(getTransactionEncoder().encode(transaction))
-        const [signature] = await (await seeker()).signAndSendTransactions([payload])
+        const [signature] = await (await seeker()).signAndSendTransactions([payload], await sendOptions())
         return getBase58Decoder().decode(signature)
       },
       async signAndSendSerialized(transaction) {
         connected()
-        const [signature] = await (await seeker()).signAndSendTransactions([transaction])
+        const [signature] = await (await seeker()).signAndSendTransactions([transaction], await sendOptions())
         return getBase58Decoder().decode(signature)
       },
       async signIn(payload) {
