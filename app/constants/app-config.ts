@@ -1,16 +1,13 @@
 ﻿import { DappIdentity } from '@solana-mobile/seeker-connect-react-native'
 import { createSolanaMainnet, SolanaCluster } from '@wallet-ui/react-native-kit'
-import { API_BASE } from '@/lib/api'
 
-// The wallet shows the identity host in its approval sheet, and it must be an https URL. On a hosted build that is
-// the Fairshare API itself, which also serves the icon. Local dev builds talk to http://localhost, so they use a
-// placeholder until the API is deployed.
-const hosted = API_BASE.startsWith('https://')
+// The wallet shows this identity in its approval sheet and checks the site's reputation, so it is Fairshare's own
+// public page (GitHub Pages, serving docs/), not the API host: wallets flag shared hosting subdomains such as
+// *.up.railway.app as possible scams. Must be https; the icon path is relative to it.
+const APP_URL = (process.env.EXPO_PUBLIC_APP_URL ?? 'https://rohitamalraj.github.io/Fairshare').replace(/\/+$/, '')
 
 export class AppConfig {
-  static identity: DappIdentity = hosted
-    ? { name: 'Fairshare', uri: API_BASE.replace(/\/+$/, ''), icon: 'icon.png' }
-    : { name: 'Fairshare', uri: 'https://app.example.com' }
+  static identity: DappIdentity = { name: 'Fairshare', uri: APP_URL, icon: 'icon.png' }
   // Tokenized stocks and their Jupiter routes exist only on mainnet, so the wallet is authorized for mainnet.
   static networks: SolanaCluster[] = [createSolanaMainnet({ url: 'https://api.mainnet-beta.solana.com' })]
 }
