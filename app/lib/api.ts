@@ -19,6 +19,8 @@ export type TokenRow = {
   driftPct: number | null
   dividendStyle: string
   status: TokenStatus
+  /** A claim on private-company shares, not a listed stock. */
+  preIpo?: boolean
 }
 export type Verdict = {
   rwaId: string

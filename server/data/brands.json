@@ -846,5 +846,1549 @@
         "decimals": 6
       }
     ]
+  },
+  {
+    "brand": "Abbott",
+    "ticker": "ABT",
+    "rwaId": "abbott",
+    "aliases": [
+      "abbott",
+      "abt"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "ABTX",
+        "coinId": "abbott-xstock",
+        "solanaMint": "XsHtf5RpxsQ7jeJ9ivNewouZKJHbPxhPoEy6yYvULr7",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "ABTON",
+        "coinId": "abbott-ondo-tokenized-stock",
+        "solanaMint": "129gRoHKhVg7CvPMrqVsEB4uYZo6zV4yDZX6NBg9ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Accenture",
+    "ticker": "ACN",
+    "rwaId": "accenture",
+    "aliases": [
+      "accenture",
+      "acn"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "ACNX",
+        "coinId": "accenture-xstock",
+        "solanaMint": "Xs5UJzmCRQ8DWZjskExdSQDnbE6iLkRu2jjrRAB1JSU",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "ACNON",
+        "coinId": "accenture-ondo-tokenized-stock",
+        "solanaMint": "12LxMMJYVSf4LoeqjFE47BQQNRciaH9E3nbDfjH4ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Amber",
+    "ticker": "AMBR",
+    "rwaId": "amber",
+    "aliases": [
+      "amber",
+      "ambr"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "AMBRX",
+        "coinId": "amber-xstock",
+        "solanaMint": "XsaQTCgebC2KPbf27KUhdv5JFvHhQ4GDAPURwrEhAzb",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "AMC Entertainment",
+    "ticker": "AMC",
+    "rwaId": "amc-entertainment",
+    "aliases": [
+      "amc entertainment",
+      "amc"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "AMC",
+        "coinId": "amc-entertainment-backpack-securities",
+        "solanaMint": "AMC1qwR9KhiyrQBRPrxnfo4JfMeMZqEBvt5tgTytNNoc",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Anthropic",
+    "ticker": "ANT",
+    "rwaId": "anthropic",
+    "aliases": [
+      "anthropic",
+      "ant"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "ANTX",
+        "coinId": "anthropic-xstock",
+        "solanaMint": "XsYzw7XHj8K2WHeoeNQVyevMmzjzXfcJ8tQ4FmdN1DL",
+        "decimals": 8
+      },
+      {
+        "issuer": "PreStocks",
+        "symbol": "ANTHROPIC",
+        "coinId": "anthropic-prestocks-2",
+        "solanaMint": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "ANTON",
+        "coinId": "anthropic-ondo-tokenized-stock",
+        "solanaMint": "5Kz7Xs8iWvEZFBsyAVDVKgEzNc8KTFxE7eX2Q9jondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "AstraZeneca",
+    "ticker": "AZN",
+    "rwaId": "astrazeneca",
+    "aliases": [
+      "astrazeneca",
+      "azn"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "AZNX",
+        "coinId": "astrazeneca-xstock",
+        "solanaMint": "Xs3ZFkPYT2BN7qBMqf1j1bfTeTm1rFzEFSsQ1z3wAKU",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Berkshire Hathaway",
+    "ticker": "BRK.B",
+    "rwaId": "berkshire-hathaway",
+    "aliases": [
+      "berkshire hathaway",
+      "brk.b"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "BRK.BX",
+        "coinId": "berkshire-hathaway-xstock",
+        "solanaMint": "Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Bit Digital",
+    "ticker": "BTBT",
+    "rwaId": "bit-digital",
+    "aliases": [
+      "bit digital",
+      "btbt"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "BTBTX",
+        "coinId": "bit-digital-xstock",
+        "solanaMint": "XsPLBFy59Q3hY59KLAJur8QyvziMF4xUxGTxXqXE7cT",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Bitmine",
+    "ticker": "BMNR",
+    "rwaId": "bitmine",
+    "aliases": [
+      "bitmine",
+      "bmnr"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "BMNRX",
+        "coinId": "bitmine-xstock",
+        "solanaMint": "XsrBCwaH8c46xiqXBChzobgufRKxQxAWUWbndgBNzFn",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "BMNRON",
+        "coinId": "bitmine-immersion-technologies-ondo-tokenized-stocks",
+        "solanaMint": "MYXqkDYbzr7vjXAz2BapR4AiYRXzoikGirrLoRzondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "BlackBerry",
+    "ticker": "BB",
+    "rwaId": "blackberry",
+    "aliases": [
+      "blackberry",
+      "bb"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "BB",
+        "coinId": "blackberry-backpack-securities",
+        "solanaMint": "BBosJLw8ZzoATiEyywiifx7AgmrD2Cm3XjFWbhbRhChy",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Broadcom",
+    "ticker": "AVGO",
+    "rwaId": "broadcom",
+    "aliases": [
+      "broadcom",
+      "avgo"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "AVGO",
+        "coinId": "broadcom-backpack-securities",
+        "solanaMint": "AVGoo4BQGsEfAmu4HU2deZTaTmLoqB3q3EzKXqAANGYD",
+        "decimals": 6
+      },
+      {
+        "issuer": "xStocks",
+        "symbol": "AVGOX",
+        "coinId": "broadcom-xstock",
+        "solanaMint": "XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "AVGOON",
+        "coinId": "broadcom-ondo-tokenized-stock",
+        "solanaMint": "1FWZtdWN7y38BSXGzbs8D6Shk88oL9atDNgbVz9ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Chevron",
+    "ticker": "CVX",
+    "rwaId": "chevron",
+    "aliases": [
+      "chevron",
+      "cvx"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "CVXX",
+        "coinId": "chevron-xstock",
+        "solanaMint": "XsNNMt7WTNA2sV3jrb1NNfNgapxRF5i4i6GcnTRRHts",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "CVXON",
+        "coinId": "chevron-ondo-tokenized-stock",
+        "solanaMint": "7tgKziACteG26VjV5xKufojKxwTgCFyTwmWUmz5ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Circle",
+    "ticker": "CRCL",
+    "rwaId": "circle",
+    "aliases": [
+      "circle",
+      "crcl"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "CRCLX",
+        "coinId": "circle-xstock",
+        "solanaMint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "CRCLON",
+        "coinId": "circle-internet-group-ondo-tokenized-stock",
+        "solanaMint": "6xHEyem9hmkGtVq6XGCiQUGpPsHBaoYuYdFNZa5ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Comcast",
+    "ticker": "CMCSA",
+    "rwaId": "comcast",
+    "aliases": [
+      "comcast",
+      "cmcsa"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "CMCSAX",
+        "coinId": "comcast-xstock",
+        "solanaMint": "XsvKCaNsxg2GN8jjUmq71qukMJr7Q1c5R2Mk9P8kcS8",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Cypherpunk Technologies",
+    "ticker": "CYPH",
+    "rwaId": "cypherpunk-technologies",
+    "aliases": [
+      "cypherpunk technologies",
+      "cyph"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "CYPH",
+        "coinId": "cypherpunk-technologies-backpack-securities",
+        "solanaMint": "CYPHuMmCL1GxJWa2tsPhLKykC7GrHJTCHwbXD4g5uawK",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "DFDV",
+    "ticker": "DFDV",
+    "rwaId": "dfdv",
+    "aliases": [
+      "dfdv"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "DFDVX",
+        "coinId": "dfdv-xstock",
+        "solanaMint": "Xs2yquAgsHByNzx68WJC55WHjHBvG9JsMB7CWjTLyPy",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "DraftKings",
+    "ticker": "DKNG",
+    "rwaId": "draftkings",
+    "aliases": [
+      "draftkings",
+      "dkng"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "DKNG",
+        "coinId": "draftkings-backpack-securities",
+        "solanaMint": "DKNGQFNGQmoBdXSRGKJ8tTu7uPDasw5JDcfMmWniNfow",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Eli Lilly and Company",
+    "ticker": "LLY",
+    "rwaId": "eli-lilly-and-company",
+    "aliases": [
+      "eli lilly and company",
+      "lly",
+      "eli lilly"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "LLY",
+        "coinId": "eli-lilly-and-company-backpack-securities",
+        "solanaMint": "LLYuwZ33keFihgwoxXsBawy31AiRFLFSva32TYq5TvD",
+        "decimals": 6
+      },
+      {
+        "issuer": "xStocks",
+        "symbol": "LLYX",
+        "coinId": "eli-lilly-xstock",
+        "solanaMint": "Xsnuv4omNoHozR6EEW5mXkw8Nrny5rB3jVfLqi6gKMH",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "LLYON",
+        "coinId": "eli-lilly-ondo-tokenized-stock",
+        "solanaMint": "eGGxZwNSfuNKRqQLKaz2hc4QkA2mau7skyxPdj7ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Exxon Mobil",
+    "ticker": "XOM",
+    "rwaId": "exxon-mobil",
+    "aliases": [
+      "exxon mobil",
+      "xom"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "XOMX",
+        "coinId": "exxon-mobil-xstock",
+        "solanaMint": "XsaHND8sHyfMfsWPj6kSdd5VwvCayZvjYgKmmcNL5qh",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "XOMON",
+        "coinId": "exxon-mobil-ondo-tokenized-stocks",
+        "solanaMint": "qCYD74QnXzd9pzv6pGHQKJVwoibL6sNcPQDnpDiondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Firefly Aerospace",
+    "ticker": "FLY",
+    "rwaId": "firefly-aerospace",
+    "aliases": [
+      "firefly aerospace",
+      "fly"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "FLY",
+        "coinId": "firefly-aerospace-backpack-securities",
+        "solanaMint": "FLYRq3en8r2Z69gN3KyAnDrvnitEJNkwPYY7favinHeD",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Forward Industries",
+    "ticker": "FWDI",
+    "rwaId": "forward-industries",
+    "aliases": [
+      "forward industries",
+      "fwdi"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "FWDI",
+        "coinId": "forward-industries-inc-backpack-securities",
+        "solanaMint": "FWDtiB5fXHdVAewPqvHPL2dh4aBC1C6GacQbePoQXKjz",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Galaxy Digital",
+    "ticker": "GLXY",
+    "rwaId": "galaxy-digital",
+    "aliases": [
+      "galaxy digital",
+      "glxy"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "GLXYX",
+        "coinId": "galaxy-digital-xstock",
+        "solanaMint": "Xs3c2aZenyRQwXjki5MDxJEJ2km27ef2rWQMFWx7QKJ",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Gamestop",
+    "ticker": "GME",
+    "rwaId": "gamestop",
+    "aliases": [
+      "gamestop",
+      "gme"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "GMEX",
+        "coinId": "gamestop-xstock",
+        "solanaMint": "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "GMEON",
+        "coinId": "gamestop-ondo-tokenized-stock",
+        "solanaMint": "aznKt8v32CwYMEcTcB4bGTv8DXWStCpHrcCtyy7ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Global X Copper Miners",
+    "ticker": "COPX",
+    "rwaId": "global-x-copper-miners",
+    "aliases": [
+      "global x copper miners",
+      "copx"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "COPXX",
+        "coinId": "global-x-copper-miners-xstock",
+        "solanaMint": "XsybfiKkD4UmjkAGT2uR8X2sq9AWFtvGJM2KTffoALZ",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Gold",
+    "ticker": "GLD",
+    "rwaId": "gold",
+    "aliases": [
+      "gold",
+      "gld"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "GLDX",
+        "coinId": "gold-xstock",
+        "solanaMint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Grindr",
+    "ticker": "GRND",
+    "rwaId": "grindr",
+    "aliases": [
+      "grindr",
+      "grnd"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "GRND",
+        "coinId": "grindr-backpack-securities",
+        "solanaMint": "GRNDYDpqwpCm6jVxpbh4xT5AM4r3p391qYsKTHqgaET2",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Hertz Global Holdings",
+    "ticker": "HTZ",
+    "rwaId": "hertz-global-holdings",
+    "aliases": [
+      "hertz global holdings",
+      "htz"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "HTZ",
+        "coinId": "hertz-global-holdings-inc-common-stock-backpack-securities",
+        "solanaMint": "HTZsLG4zqaNvWMwXSLHH3GG5KyJpKwpBRsKVdMG6hvzP",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Hims & Hers Health",
+    "ticker": "HIMS",
+    "rwaId": "hims-hers-health",
+    "aliases": [
+      "hims & hers health",
+      "hims"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "HIMS",
+        "coinId": "hims-hers-health-backpack-securities",
+        "solanaMint": "HiMSSzzwkZkrXJ4PGVJRdtfLaANeAztjjcgk5Dxe7Lwx",
+        "decimals": 6
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "HIMSON",
+        "coinId": "hims-hers-health-ondo-tokenized-stock",
+        "solanaMint": "bdh3njeo19d2TBLAKTGvCWdSoArfVw8uZBAJHY4ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Intel",
+    "ticker": "INTC",
+    "rwaId": "intel",
+    "aliases": [
+      "intel",
+      "intc"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "INTC",
+        "coinId": "intel-backpack-securities",
+        "solanaMint": "iNTCy1qTsUEZQe3DSocLz1ZXXai34Gdw8THQh5rxFaF",
+        "decimals": 6
+      },
+      {
+        "issuer": "xStocks",
+        "symbol": "INTCX",
+        "coinId": "intel-xstock",
+        "solanaMint": "XshPgPdXFRWB8tP1j82rebb2Q9rPgGX37RuqzohmArM",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "INTCON",
+        "coinId": "intel-ondo-tokenized-stock",
+        "solanaMint": "cJpUMp5R7rZ6fGeLHbHhrRuJzK9mkyKDjZqNpT3ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "iShares Silver Trust",
+    "ticker": "SLV",
+    "rwaId": "ishares-silver-trust",
+    "aliases": [
+      "ishares silver trust",
+      "slv"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "SLVX",
+        "coinId": "ishares-silver-trust-xstock",
+        "solanaMint": "XsxAd6okt8y1RRK6gNg7iJaqiWNiq5Md5EDf3ZrF2dm",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "JPMorgan Chase",
+    "ticker": "JPM",
+    "rwaId": "jpmorgan-chase",
+    "aliases": [
+      "jpmorgan chase",
+      "jpm"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "JPMX",
+        "coinId": "jpmorgan-chase-xstock",
+        "solanaMint": "XsMAqkcKsUewDrzVkait4e5u4y8REgtyS7jWgCpLV2C",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "JPMON",
+        "coinId": "jpmorgan-chase-ondo-tokenized-stock",
+        "solanaMint": "E5Gczsavxcomqf6Cw1sGCKLabL1xYD2FzKxVoB4ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Krispy Kreme",
+    "ticker": "DNUT",
+    "rwaId": "krispy-kreme",
+    "aliases": [
+      "krispy kreme",
+      "dnut"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "DNUT",
+        "coinId": "krispy-kreme-inc-common-stock-backpack-securities",
+        "solanaMint": "DNUTsCvKbKwu2RM72cUuW3TD9YpzArzACcqYQssjPLSk",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Linde",
+    "ticker": "LIN",
+    "rwaId": "linde",
+    "aliases": [
+      "linde",
+      "lin"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "LINX",
+        "coinId": "linde-xstock",
+        "solanaMint": "XsSr8anD1hkvNMu8XQiVcmiaTP7XGvYu7Q58LdmtE8Z",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Marvell Technology",
+    "ticker": "MRVL",
+    "rwaId": "marvell-technology",
+    "aliases": [
+      "marvell technology",
+      "mrvl",
+      "marvell"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "MRVL",
+        "coinId": "marvell-technology-backpack-securities",
+        "solanaMint": "MRVLSjkR2ceUBukujaD3xCyHP1H3B2SzpsNTZF546jo",
+        "decimals": 6
+      },
+      {
+        "issuer": "xStocks",
+        "symbol": "MRVLX",
+        "coinId": "marvell-xstock",
+        "solanaMint": "XsuxRGDzbLjnJ72v74b7p9VY6N66uYgTCyfwwRjVCJA",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "MRVLON",
+        "coinId": "marvell-technology-ondo-tokenized-stock",
+        "solanaMint": "FovBwhoV5KQjZCdhoM6jgXYwXLX3F8vgAfvmLH7ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "MGM Resorts International",
+    "ticker": "MGM",
+    "rwaId": "mgm-resorts-international",
+    "aliases": [
+      "mgm resorts international",
+      "mgm"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "MGM",
+        "coinId": "mgm-resorts-international-backpack-securities",
+        "solanaMint": "MGMuubtUEirmkhfEQdmGUh4pr7HuUdMWcZXFtpPbVJD",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Micron Technology",
+    "ticker": "MU",
+    "rwaId": "micron-technology",
+    "aliases": [
+      "micron technology",
+      "mu"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "MUX",
+        "coinId": "micron-technology-xstock",
+        "solanaMint": "XsQLZycSZ7QnBBdBXQaTbQdiUcbRqjNJgyBGAMzhHav",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "MUON",
+        "coinId": "micron-technology-ondo-tokenized-stock",
+        "solanaMint": "Fz9edBpaURPPzpKVRR1A8PENYDEgHqwx5D5th28ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "MicroStrategy",
+    "ticker": "MSTR",
+    "rwaId": "microstrategy",
+    "aliases": [
+      "microstrategy",
+      "mstr",
+      "strategy"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "MSTRX",
+        "coinId": "microstrategy-xstock",
+        "solanaMint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+        "decimals": 8
+      },
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "MSTR",
+        "coinId": "strategy-backpack-securities",
+        "solanaMint": "MSTRdWXMeZxdE8osAQy3fA4rvTY5rgummDSMEx6U7Nz",
+        "decimals": 6
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "MSTRON",
+        "coinId": "microstrategy-ondo-tokenized-stock",
+        "solanaMint": "FSz4ouiqXpHuGPcpacZfTzbMjScoj5FfzHkiyu2ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Moderna",
+    "ticker": "MRNA",
+    "rwaId": "moderna",
+    "aliases": [
+      "moderna",
+      "mrna"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "MRNA",
+        "coinId": "moderna-backpack-securities",
+        "solanaMint": "MRNAzXzhNcaEXJPibHEn8cd4vyekCDiivTyEwswLUCT",
+        "decimals": 6
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "MRNAON",
+        "coinId": "moderna-ondo-tokenized",
+        "solanaMint": "14VP7DvCAdBCc5XGNZkPt6zhtPzJrWWS64Koxtxyondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Nasdaq",
+    "ticker": "QQQ",
+    "rwaId": "nasdaq",
+    "aliases": [
+      "nasdaq",
+      "qqq"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "QQQX",
+        "coinId": "nasdaq-xstock",
+        "solanaMint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Novo Nordisk",
+    "ticker": "NVO",
+    "rwaId": "novo-nordisk",
+    "aliases": [
+      "novo nordisk",
+      "nvo"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "NVOX",
+        "coinId": "novo-nordisk-xstock",
+        "solanaMint": "XsfAzPzYrYjd4Dpa9BU3cusBsvWfVB9gBcyGC87S57n",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "NVOON",
+        "coinId": "novo-nordisk-ondo-tokenized-stock",
+        "solanaMint": "GeV7S8vjP8qdYZpdGv2Xi6e7MUMCk8NAAp2z7g5ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Oracle",
+    "ticker": "ORCL",
+    "rwaId": "oracle",
+    "aliases": [
+      "oracle",
+      "orcl"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "ORCLX",
+        "coinId": "oracle-xstock",
+        "solanaMint": "XsjFwUPiLofddX5cWFHW35GCbXcSu1BCUGfxoQAQjeL",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "ORCLON",
+        "coinId": "oracle-ondo-tokenized-stock",
+        "solanaMint": "GmDADFpfwjfzZq9MfCafMDTS69MgVjtzD7Fd9a4ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Palantir",
+    "ticker": "PLTR",
+    "rwaId": "palantir",
+    "aliases": [
+      "palantir",
+      "pltr"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "PLTRX",
+        "coinId": "palantir-xstock",
+        "solanaMint": "XsoBhf2ufR8fTyNSjqfU71DYGaE6Z3SUGAidpzriAA4",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "PLTRON",
+        "coinId": "palantir-technologies-ondo-tokenized-stock",
+        "solanaMint": "HfsnTS5qtdStwec9DfBrunRqnAMYMMz1kjv9Hu9ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Palatin Technologies",
+    "ticker": "PTN",
+    "rwaId": "palatin-technologies",
+    "aliases": [
+      "palatin technologies",
+      "ptn"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "PTN",
+        "coinId": "palatin-technologies-inc-common-stock-backpack-securities",
+        "solanaMint": "PTNzAfFAB4LvoUQEUUGrFMyUoRLExMYjH6CcfyQfsVP",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Pfizer",
+    "ticker": "PFE",
+    "rwaId": "pfizer",
+    "aliases": [
+      "pfizer",
+      "pfe"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "PFEX",
+        "coinId": "pfizer-xstock",
+        "solanaMint": "XsAtbqkAP1HJxy7hFDeq7ok6yM43DQ9mQ1Rh861X8rw",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "RoboStrategy",
+    "ticker": "BOT",
+    "rwaId": "robostrategy",
+    "aliases": [
+      "robostrategy",
+      "bot"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "BOT",
+        "coinId": "robostrategy-backpack-securities",
+        "solanaMint": "BoTx8y9ynfdxf5ZjWtCoBVkff52qKA82ysaLU8ZM6d8T",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Rocket Lab",
+    "ticker": "RKLB",
+    "rwaId": "rocket-lab",
+    "aliases": [
+      "rocket lab",
+      "rklb"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "RKLB",
+        "coinId": "rocket-lab-backpack-securities",
+        "solanaMint": "RKLBnAXGqv31iZomqsuAWkQm1aqC7JwwvbCfzGdqAhz",
+        "decimals": 6
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "RKLBON",
+        "coinId": "rocket-lab-ondo-tokenized",
+        "solanaMint": "E9VQY3VnrpVSekFByzRmfeK1kxgM3UiKCoVVbdUondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "RUM Group",
+    "ticker": "RUM",
+    "rwaId": "rum-group",
+    "aliases": [
+      "rum group",
+      "rum"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "RUM",
+        "coinId": "rum-group-inc-backpack-securities",
+        "solanaMint": "RUMsPfFZFnN1ZmGANwP7FNMJMjKH4m9RiMePrtVtLe7",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Russell 2000",
+    "ticker": "IWM",
+    "rwaId": "russell-2000",
+    "aliases": [
+      "russell 2000",
+      "iwm"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "IWMX",
+        "coinId": "russell-2000-xstock",
+        "solanaMint": "XsbELVbLGBkn7xfMfyYuUipKGt1iRUc2B7pYRvFTFu3",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Sandisk",
+    "ticker": "SNDK",
+    "rwaId": "sandisk",
+    "aliases": [
+      "sandisk",
+      "sndk",
+      "sandisk corporation"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "SNDK",
+        "coinId": "sandisk-backpack-securities",
+        "solanaMint": "SNDKbwMUQvZhnLnxLduradgLHG5KrPuKwpnrkkGRhfH",
+        "decimals": 6
+      },
+      {
+        "issuer": "xStocks",
+        "symbol": "SNDKX",
+        "coinId": "sandisk-corporation-xstock",
+        "solanaMint": "Xswbpc8UqU6e1j9QZEWCjBMjyvz4twqD7PCy6j2e7jj",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "SNDKON",
+        "coinId": "sandisk-ondo-tokenized",
+        "solanaMint": "EJmUVvDqAdfH5zEohkdS4234bi3c6iunqEMobjmondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "SK Hynix",
+    "ticker": "SKHY",
+    "rwaId": "sk-hynix",
+    "aliases": [
+      "sk hynix",
+      "skhy"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "SKHY",
+        "coinId": "sk-hynix-backpack-securities",
+        "solanaMint": "SKHYhSjuRWHgikq8eRKbtBbpABgJSkd7ytQV14i9EQ3",
+        "decimals": 6
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "SKHYON",
+        "coinId": "sk-hynix-ondo-tokenized",
+        "solanaMint": "Huyb2fyDDjSuDKCRWsN9ci2rmcgPo6NFiLbx9ZDondo",
+        "decimals": 9
+      },
+      {
+        "issuer": "xStocks",
+        "symbol": "SKHYX",
+        "coinId": "sk-hynix-xstock",
+        "solanaMint": "XsnhgGRQwhExfS2bmWzR6EYddKGPRGDEjeJsatkmKqU",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Southwest Airlines",
+    "ticker": "LUV",
+    "rwaId": "southwest-airlines",
+    "aliases": [
+      "southwest airlines",
+      "luv"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "LUV",
+        "coinId": "southwest-airlines-co-backpack-securities",
+        "solanaMint": "LUV9GB51PNZNRyzzyYK3rtqFfvDvWtRiXZ34wVq2HrX",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "SP500",
+    "ticker": "SPY",
+    "rwaId": "sp500",
+    "aliases": [
+      "sp500",
+      "spy"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "SPYX",
+        "coinId": "sp500-xstock",
+        "solanaMint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "SpaceX",
+    "ticker": "SPCX",
+    "rwaId": "spacex",
+    "aliases": [
+      "spacex",
+      "spcx"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "SPCX",
+        "coinId": "spacex-backpack-securities",
+        "solanaMint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+        "decimals": 6
+      },
+      {
+        "issuer": "xStocks",
+        "symbol": "SPCXX",
+        "coinId": "spacex-xstocks",
+        "solanaMint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+        "decimals": 8
+      },
+      {
+        "issuer": "PreStocks",
+        "symbol": "SPACEX",
+        "coinId": "spacex-prestocks-2",
+        "solanaMint": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      },
+      {
+        "issuer": "Tessera",
+        "symbol": "TSPACEX",
+        "coinId": "tessera-spacex-tokenized-share",
+        "solanaMint": "TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "SPCXON",
+        "coinId": "spacex-ondo-tokenized-stock",
+        "solanaMint": "wzAyQTorWyoVXuJKj2x8EqKEGJpS13z6EWE9z5Aondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Strategy PP Variable",
+    "ticker": "STRC",
+    "rwaId": "strategy-pp-variable",
+    "aliases": [
+      "strategy pp variable",
+      "strc"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "STRCX",
+        "coinId": "strategy-pp-variable-xstock",
+        "solanaMint": "Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "STRCON",
+        "coinId": "strategy-stretch-preferred-ondo-tokenized",
+        "solanaMint": "y6kSRF4i9tfMMjZziPHtQE1PeUS6bWEHTzZMFgXondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "Take-Two Interactive Software",
+    "ticker": "TTWO",
+    "rwaId": "take-two-interactive-software",
+    "aliases": [
+      "take-two interactive software",
+      "ttwo"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "TTWO",
+        "coinId": "take-two-interactive-software-backpack-securities",
+        "solanaMint": "TTWofwAge91oFhZs7kpQdyrVRkmevgM88xijGvQFbKo",
+        "decimals": 6
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "TTWOON",
+        "coinId": "take-two-interactive-software-ondo-tokenized-stock",
+        "solanaMint": "MM2WKTU2eNP2pwafKAhcPhWXjcPqrNtTodcND4Yondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "TeraWulf",
+    "ticker": "WULF",
+    "rwaId": "terawulf",
+    "aliases": [
+      "terawulf",
+      "wulf"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "WULF",
+        "coinId": "terawulf-backpack-securities",
+        "solanaMint": "WULFeyfrj1VJKD9HhRTcW8R4g5HefUA11HDEdBv2WxD",
+        "decimals": 6
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "WULFON",
+        "coinId": "terawulf-ondo-tokenized",
+        "solanaMint": "exYfSJt6Fgfhfnp3bAD4roYy97hLF9npjYaLyEXondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "The Wendy's Company",
+    "ticker": "WEN",
+    "rwaId": "the-wendy-s-company",
+    "aliases": [
+      "the wendy's company",
+      "wen"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "WEN",
+        "coinId": "the-wendy-s-company-backpack-securities",
+        "solanaMint": "WENAZ2WyPbmgvUcKfQ8hyMDfBQP9bZ65hsZ5KTFrRGZ",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "TQQQ",
+    "ticker": "TQQQ",
+    "rwaId": "tqqq",
+    "aliases": [
+      "tqqq"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "TQQQX",
+        "coinId": "tqqq-xstock",
+        "solanaMint": "XsjQP3iMAaQ3kQScQKthQpx9ALRbjKAjQtHg6TFomoc",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "TSMC",
+    "ticker": "TSM",
+    "rwaId": "tsmc",
+    "aliases": [
+      "tsmc",
+      "tsm"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "TSMX",
+        "coinId": "tsmc-xstock",
+        "solanaMint": "XsafvsGtzFqqHgTnA3aPC83EAMkacU5mcGtcSayhpVV",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "TSMON",
+        "coinId": "taiwan-semiconductor-manufacturing-ondo-tokenized-stock",
+        "solanaMint": "keybg184d4vyXeQdFqs4o99YsMg7xBthxTJ6Ky3ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "UnitedHealth",
+    "ticker": "UNH",
+    "rwaId": "unitedhealth",
+    "aliases": [
+      "unitedhealth",
+      "unh"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "UNHX",
+        "coinId": "unitedhealth-xstock",
+        "solanaMint": "XszvaiXGPwvk2nwb3o9C1CX4K6zH8sez11E6uyup6fe",
+        "decimals": 8
+      },
+      {
+        "issuer": "Ondo Finance",
+        "symbol": "UNHON",
+        "coinId": "unitedhealth-ondo-tokenized-stock",
+        "solanaMint": "kPBGL8vAwKN3UGmr9cjkM2dU79SC3nzTC9yu7F8ondo",
+        "decimals": 9
+      }
+    ]
+  },
+  {
+    "brand": "United Parcel Service",
+    "ticker": "UPS",
+    "rwaId": "united-parcel-service",
+    "aliases": [
+      "united parcel service",
+      "ups"
+    ],
+    "tokens": [
+      {
+        "issuer": "Backpack Securities",
+        "symbol": "UPS",
+        "coinId": "united-parcel-service-backpack-securities",
+        "solanaMint": "UPSqUeMHcWbkdg784XuBUEF9DtySSnW9ur5LAVdcuB9",
+        "decimals": 6
+      }
+    ]
+  },
+  {
+    "brand": "Vida Global",
+    "ticker": "VIDA",
+    "rwaId": "vida-global",
+    "aliases": [
+      "vida global",
+      "vida"
+    ],
+    "tokens": [
+      {
+        "issuer": "xStocks",
+        "symbol": "VIDAX",
+        "coinId": "vida-global-xstock",
+        "solanaMint": "XsfCC9VL4DamVGNgdJpfLXB3sBVa158Gbx8sh7NzmTk",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "brand": "Anduril",
+    "ticker": "ANDURIL",
+    "rwaId": "anduril",
+    "aliases": [
+      "anduril"
+    ],
+    "tokens": [
+      {
+        "issuer": "PreStocks",
+        "symbol": "ANDURIL",
+        "coinId": "anduril-prestocks-2",
+        "solanaMint": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      }
+    ]
+  },
+  {
+    "brand": "Figure AI",
+    "ticker": "FIGURE-AI",
+    "rwaId": "figure-ai",
+    "aliases": [
+      "figure ai",
+      "figure-ai"
+    ],
+    "tokens": [
+      {
+        "issuer": "PreStocks",
+        "symbol": "FIGURE",
+        "coinId": "figure-ai-prestocks",
+        "solanaMint": "PreZad18qfPtbxNpMtMuAuX2zVpvkEU8DnJx56faCWd",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      }
+    ]
+  },
+  {
+    "brand": "Kalshi",
+    "ticker": "KALSHI",
+    "rwaId": "kalshi",
+    "aliases": [
+      "kalshi"
+    ],
+    "tokens": [
+      {
+        "issuer": "PreStocks",
+        "symbol": "KALSHI",
+        "coinId": "kalshi-prestocks",
+        "solanaMint": "PreLWGkkeqG1s4HEfFZSy9moCrJ7btsHuUtfcCeoRua",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      },
+      {
+        "issuer": "Tessera",
+        "symbol": "TKALSHI",
+        "coinId": "tessera-kalshi-tokenized-share",
+        "solanaMint": "TKLSidmLVt3cqGaaodG8tyRzoANfQwoh67AccjmubeZ",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      }
+    ]
+  },
+  {
+    "brand": "Neuralink",
+    "ticker": "NEURALINK",
+    "rwaId": "neuralink",
+    "aliases": [
+      "neuralink"
+    ],
+    "tokens": [
+      {
+        "issuer": "PreStocks",
+        "symbol": "NEURAL",
+        "coinId": "neuralink-prestocks",
+        "solanaMint": "PrekqLJvJ3qVdXmBGDiexvwUTF4rLFDa6HWS4HJbw9S",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      }
+    ]
+  },
+  {
+    "brand": "OpenAI",
+    "ticker": "OPENAI",
+    "rwaId": "openai",
+    "aliases": [
+      "openai"
+    ],
+    "tokens": [
+      {
+        "issuer": "PreStocks",
+        "symbol": "OPENAI",
+        "coinId": "openai-prestocks-2",
+        "solanaMint": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      },
+      {
+        "issuer": "Tessera",
+        "symbol": "TOPENAI",
+        "coinId": "openai-tessera-pre-ipo",
+        "solanaMint": "oPAiAikWTaFj9RYoRFD35ccfwhnMcB3ThgBZRHSkjTZ",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      }
+    ]
+  },
+  {
+    "brand": "Oura",
+    "ticker": "OURA",
+    "rwaId": "oura",
+    "aliases": [
+      "oura"
+    ],
+    "tokens": [
+      {
+        "issuer": "PreStocks",
+        "symbol": "OURA",
+        "coinId": "oura-prestocks",
+        "solanaMint": "Pre9atBqkocK1QngFy7Q7zvyQictEFpXdLi6bZ2qnYy",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      }
+    ]
+  },
+  {
+    "brand": "Polymarket",
+    "ticker": "POLYMARKET",
+    "rwaId": "polymarket",
+    "aliases": [
+      "polymarket"
+    ],
+    "tokens": [
+      {
+        "issuer": "PreStocks",
+        "symbol": "POLYMARKET",
+        "coinId": "polymarket-prestocks",
+        "solanaMint": "Pre8AREmFPtoJFT8mQSXQLh56cwJmM7CFDRuoGBZiUP",
+        "decimals": 9,
+        "kind": "pre-ipo"
+      }
+    ]
   }
 ]

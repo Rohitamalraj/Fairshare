@@ -10,7 +10,7 @@ import { Badge, Card, ErrorNote, FadeIn, IconName, Ionicons, Loading, Pills, Row
 import { colors, levelStyle, radius } from '@/constants/theme'
 import { api, TokenRow, Verdict } from '@/lib/api'
 
-const AMOUNTS = [5, 20, 50, 500]
+const AMOUNTS = [1, 5, 20, 50, 500]
 
 const MARKET_LABEL: Record<Verdict['marketStatus'], string> = {
   OPEN: 'US market open',
@@ -50,7 +50,10 @@ function TokenCard({ t, index, logo }: { t: TokenRow; index: number; logo?: stri
         <Logo uri={logo} name={t.symbol} />
         <View style={{ flex: 1 }}>
           <Txt v="title">{t.symbol}</Txt>
-          <Txt v="caption">by {t.issuer}</Txt>
+          <Txt v="caption">
+            by {t.issuer}
+            {t.preIpo ? <Txt v="caption" style={{ color: colors.caution }}>{'  ·  Pre-IPO, higher risk'}</Txt> : null}
+          </Txt>
         </View>
         <Badge text={st.text} fg={st.fg} bg={st.bg} icon={st.icon} />
       </View>

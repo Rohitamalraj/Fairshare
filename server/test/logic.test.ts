@@ -39,6 +39,19 @@ test('ties on impact go to the deeper pool', () => {
   assert.equal(d.best?.symbol, 'DEEP')
 })
 
+test('a listed share beats a cheaper pre-IPO token, and pre-IPO gets a warning', () => {
+  const d = decide([{ ...row('PRE', 0.05), preIpo: true }, row('LISTED', 0.3)], 'Acme', 10, DEFAULTS)
+  assert.equal(d.best?.symbol, 'LISTED')
+  assert.equal(d.level, 'FAIR')
+  assert.ok(d.warnings.some((w) => w.includes('Pre-IPO')))
+})
+
+test('only pre-IPO tokens: best of them, but CAUTION', () => {
+  const d = decide([{ ...row('PRE1', 0.2), preIpo: true }, { ...row('PRE2', 0.1), preIpo: true }], 'Acme', 10, DEFAULTS)
+  assert.equal(d.best?.symbol, 'PRE2')
+  assert.equal(d.level, 'CAUTION')
+})
+
 test('CAUTION when even the best token is costly', () => {
   const d = decide([row('AAA', 1.2), row('BBB', 2)], 'Acme', 500, DEFAULTS)
   assert.equal(d.level, 'CAUTION')

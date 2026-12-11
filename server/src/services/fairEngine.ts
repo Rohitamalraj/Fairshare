@@ -5,7 +5,8 @@ import { ATTRIBUTION, cg } from './coingecko.js'
 import { quoteBuy } from './jupiter.js'
 import { lastSessionPrice, marketStatus, nextOpen } from './marketHours.js'
 
-export type BrandToken = { issuer: string; symbol: string; coinId: string; solanaMint: string; decimals: number | null }
+/** kind 'pre-ipo': a claim on private-company shares (via an SPV), not a listed stock. Never recommended over a listed share. */
+export type BrandToken = { issuer: string; symbol: string; coinId: string; solanaMint: string; decimals: number | null; kind?: 'listed' | 'pre-ipo' }
 export type Brand = { brand: string; ticker: string; rwaId: string; aliases: string[]; tokens: BrandToken[] }
 export const brands: Brand[] = JSON.parse(readFileSync(new URL('../../data/brands.json', import.meta.url), 'utf8'))
 
@@ -22,6 +23,7 @@ export type TokenRow = {
   impactPct: number | null; route: string[]
   liquidityUsd: number | null; poolCount: number
   driftPct: number | null; dividendStyle: string; status: TokenStatus
+  preIpo: boolean
 }
 
 async function pools(mint: string) {
@@ -64,6 +66,7 @@ export async function verdict(rwaId: string, amountUsd: number, opts: Partial<ty
       driftPct: marketClosed && price && ref ? (price / ref.price - 1) * 100 : null,
       dividendStyle: DIVIDEND_STYLE[t.issuer] ?? 'see issuer',
       status: tokenStatus(impact, qr.reason, cfg),
+      preIpo: t.kind === 'pre-ipo',
     }
   }))
 
@@ -90,7 +93,7 @@ export function tokenStatus(impact: number | null, reason: string, cfg: Cfg): St
   return impact >= cfg.trapImpactPct ? 'TRAP' : impact > cfg.maxImpactPct ? 'COSTLY' : 'OK'
 }
 
-type Decidable = { symbol: string; issuer: string; mint: string; impactPct: number | null; liquidityUsd: number | null; driftPct: number | null; status: Status }
+type Decidable = { symbol: string; issuer: string; mint: string; impactPct: number | null; liquidityUsd: number | null; driftPct: number | null; status: Status; preIpo?: boolean }
 
 /**
  * The verdict, as pure logic: cheapest buyable token wins (ties → deeper liquidity) and is marked BEST.
@@ -98,7 +101,8 @@ type Decidable = { symbol: string; issuer: string; mint: string; impactPct: numb
  */
 export function decide<R extends Decidable>(rows: R[], brandName: string, amountUsd: number, cfg: Cfg) {
   const buyable = rows.filter((r) => r.status === 'OK' || r.status === 'COSTLY')
-    .sort((a, b) => a.impactPct! - b.impactPct! || (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0))
+    // A listed share always beats a pre-IPO claim; then cheapest, then deeper liquidity.
+    .sort((a, b) => Number(!!a.preIpo) - Number(!!b.preIpo) || a.impactPct! - b.impactPct! || (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0))
   const best = buyable[0]
   if (best) best.status = 'BEST'
   const traps = rows.filter((r) => r.status === 'TRAP')
@@ -115,11 +119,16 @@ export function decide<R extends Decidable>(rows: R[], brandName: string, amount
   } else if (best.driftPct != null && Math.abs(best.driftPct) >= cfg.driftInfoPct) {
     level = 'CAUTION'
     text = `${best.symbol} is ${fmt(best.driftPct)} vs the last market-hours price. Markets are closed; this may reflect news.`
+  } else if (best.preIpo) {
+    level = 'CAUTION'
+    text = `Only pre-IPO tokens exist for ${brandName}. ${best.symbol} (${best.issuer}) is the cheapest at ${best.impactPct!.toFixed(2)}% price impact for $${amountUsd}, but it is a higher-risk claim on private shares.`
   } else {
     level = 'FAIR'
     text = `Buy ${best.symbol} (${best.issuer}): ${best.impactPct!.toFixed(2)}% price impact for $${amountUsd}.`
   }
   const warnings = traps.map((t) => `Avoid ${t.symbol} (${t.issuer}): buying $${amountUsd} loses ~${Math.min(t.impactPct!, 99.9).toFixed(1)}% to price impact.`)
+  if (rows.some((r) => r.preIpo))
+    warnings.push(`Pre-IPO tokens (${[...new Set(rows.filter((r) => r.preIpo).map((r) => r.issuer))].join(', ')}) are claims on private-company shares held by a special vehicle, not listed stock. They can be hard to sell and may be worth nothing if the company never lists.`)
   for (const u of rows.filter((r) => r.status === 'QUOTE_UNAVAILABLE'))
     warnings.push(`Couldn't get a live quote for ${u.symbol} (${u.issuer}) right now; it may still be buyable. Pull to refresh.`)
   return { level, text, best, warnings }
