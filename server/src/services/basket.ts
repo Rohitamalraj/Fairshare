@@ -48,7 +48,7 @@ export async function getBasket(walletIn: unknown) {
     .prepare('SELECT rwa_id, brand, weekly_usd FROM basket_items WHERE wallet = ? AND active = 1 ORDER BY created_at')
     .all(wallet) as { rwa_id: string; brand: string; weekly_usd: number }[]
   const boughtStmt = db.prepare(
-    "SELECT COALESCE(SUM(usd_in), 0) AS usd FROM buys WHERE wallet = ? AND rwa_id = ? AND status = 'confirmed' AND created_at >= ?",
+    "SELECT COALESCE(SUM(usd_in), 0) AS usd FROM buys WHERE wallet = ? AND rwa_id = ? AND side = 'buy' AND status = 'confirmed' AND created_at >= ?",
   )
 
   // Verdicts run one after another: the Jupiter client is a serial queue anyway, and this keeps CoinGecko calls calm.
@@ -115,7 +115,7 @@ export function getHistory(walletIn: unknown) {
   const holdings = db
     .prepare(
       `SELECT rwa_id AS rwaId, symbol, issuer, mint, SUM(usd_in) AS usdIn, SUM(qty_ui) AS qty, COUNT(*) AS buys
-       FROM buys WHERE wallet = ? AND status = 'confirmed' GROUP BY mint ORDER BY usdIn DESC`,
+       FROM buys WHERE wallet = ? AND side = 'buy' AND status = 'confirmed' GROUP BY mint ORDER BY usdIn DESC`,
     )
     .all(wallet)
   const recent = db

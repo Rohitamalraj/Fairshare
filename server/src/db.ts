@@ -31,3 +31,8 @@ CREATE TABLE IF NOT EXISTS buys (
   created_at INTEGER NOT NULL
 );
 `)
+
+// Migrations for databases created before these columns existed.
+const cols = (table: string) => (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name)
+// side: 'buy' (usd_in = USDC spent, qty_ui = tokens received) or 'sell' (usd_in = USDC received, qty_ui = tokens sold)
+if (!cols('buys').includes('side')) db.exec("ALTER TABLE buys ADD COLUMN side TEXT NOT NULL DEFAULT 'buy'")

@@ -1,6 +1,5 @@
 // Buy flow on the verdict screen: prepare (server builds an unsigned Jupiter swap) → review → the wallet signs
 // and sends via Mobile Wallet Adapter → poll the server until the transaction is confirmed.
-import { getBase64Encoder } from '@solana/kit'
 import { useQueryClient } from '@tanstack/react-query'
 import React, { useState } from 'react'
 import * as Haptics from 'expo-haptics'
@@ -9,6 +8,7 @@ import { Button, Card, FadeIn, Ionicons, Pressy, Txt } from '@/components/ui'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { colors, radius } from '@/constants/theme'
 import { api, PreparedBuy, Verdict } from '@/lib/api'
+import { fmtTokens, QUOTE_MAX_AGE_MS, signSwap, waitForConfirm, walletMessage } from '@/lib/trade'
 
 type Step =
   | { kind: 'idle' }
@@ -18,24 +18,6 @@ type Step =
   | { kind: 'confirming'; buy: PreparedBuy; sig: string }
   | { kind: 'done'; buy: PreparedBuy; sig: string }
   | { kind: 'error'; message: string; sig?: string }
-
-const QUOTE_MAX_AGE_MS = 30_000 // older quotes are rebuilt before signing
-const fmtTokens = (x: number) => (x >= 1 ? x.toFixed(4) : x.toPrecision(4))
-
-/** Seeker Connect error codes: `cancelled` is a normal outcome (null = say nothing). */
-function walletMessage(e: unknown, afterSend = false): string | null {
-  const code = (e as { code?: string })?.code
-  const m = (e as Error)?.message ?? String(e)
-  if (code === 'cancelled') return null
-  // After signAndSend the swap may still have landed; never invite an immediate retry.
-  if (code === 'session-closed' && afterSend)
-    return 'The wallet closed before replying, so your buy may still have gone through. Check Portfolio or your wallet before trying again.'
-  if (code === 'authorization-declined' || code === 'request-declined' || /declin|reject/i.test(m))
-    return 'You declined in the wallet. Nothing was bought.'
-  if (code === 'association-failed') return 'Couldn’t reach your wallet. Open it once, then try again.'
-  if (/no wallet|not found|ActivityNotFound/i.test(m)) return 'No wallet app found. Install or open your wallet, then try again.'
-  return m
-}
 
 export function BuyPanel({ v }: { v: Verdict }) {
   const { account, connect, signAndSendSerialized } = useSeekerWallet()
@@ -63,29 +45,19 @@ export function BuyPanel({ v }: { v: Verdict }) {
       return
     }
     setStep({ kind: 'signing', buy })
-    let sig: string
-    try {
-      sig = await signAndSendSerialized(new Uint8Array(getBase64Encoder().encode(buy.swapTransaction)))
-    } catch (e) {
-      const message = walletMessage(e, true)
-      setStep(message ? { kind: 'error', message } : { kind: 'review', buy, at: 0 }) // at 0 → re-quote on next tap
-      return
-    }
+    const signed = await signSwap(signAndSendSerialized, buy.swapTransaction)
+    if (signed.kind === 'cancelled') return setStep({ kind: 'review', buy, at: 0 }) // at 0 → re-quote on next tap
+    if (signed.kind === 'error') return setStep({ kind: 'error', message: signed.message })
+    const sig = signed.sig
     setStep({ kind: 'confirming', buy, sig })
-    for (let i = 0; i < 30; i++) {
-      await new Promise((r) => setTimeout(r, 2000))
-      try {
-        const st = await api.orderStatus({ signature: sig, wallet: account!.address, mint: best!.mint, amountUsd: buy.amountUsd })
-        if (st.status === 'CONFIRMED') {
-          void queryClient.invalidateQueries({ queryKey: ['basket'] })
-          void queryClient.invalidateQueries({ queryKey: ['history'] })
-          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
-          return setStep({ kind: 'done', buy: st.qty ? { ...buy, outAmountUi: st.qty } : buy, sig })
-        }
-        if (st.status === 'FAILED')
-          return setStep({ kind: 'error', sig, message: 'The swap failed on-chain (price may have moved past 0.5%). Your USDC was not spent.' })
-      } catch {}
+    const st = await waitForConfirm({ signature: sig, wallet: account!.address, mint: best!.mint, amountUsd: buy.amountUsd, side: 'buy' })
+    if (st?.status === 'CONFIRMED') {
+      for (const key of ['basket', 'history', 'portfolio']) void queryClient.invalidateQueries({ queryKey: [key] })
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
+      return setStep({ kind: 'done', buy: st.qty ? { ...buy, outAmountUi: st.qty } : buy, sig })
     }
+    if (st?.status === 'FAILED')
+      return setStep({ kind: 'error', sig, message: 'The swap failed on-chain (price may have moved past 0.5%). Your USDC was not spent.' })
     setStep({ kind: 'error', sig, message: 'Still not confirmed after a minute. Check the transaction below before trying again.' })
   }
 

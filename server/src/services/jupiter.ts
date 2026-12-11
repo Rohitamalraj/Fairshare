@@ -56,6 +56,20 @@ export async function quoteBuy(mint: string, amountUsd: number, opts: { fresh?: 
   return res
 }
 
+/** mint → USDC quote for selling `rawAmount` base units. Always fresh: a sale is about to be signed. */
+export async function quoteSell(mint: string, rawAmount: bigint): Promise<QuoteResult> {
+  let sawUnavailable = false
+  for (const extra of ['&maxAccounts=33', '']) {
+    const a = await fetchQuote(`${SWAP}/quote?inputMint=${mint}&outputMint=${USDC}&amount=${rawAmount}&slippageBps=50${extra}`)
+    if (a.ok) {
+      const j = a.j
+      return { quote: { outAmount: j.outAmount, priceImpactPct: Number(j.priceImpactPct) * 100, routeLabels: (j.routePlan ?? []).map((s: any) => s.swapInfo?.label).filter(Boolean), raw: j }, reason: 'OK' }
+    }
+    if (!a.noRoute) sawUnavailable = true
+  }
+  return { quote: null, reason: sawUnavailable ? 'UNAVAILABLE' : 'NO_ROUTE' }
+}
+
 /** Builds the unsigned swap transaction for a quote. The user's wallet signs it; the server never holds keys. */
 export async function buildSwap(quoteResponse: any, userPublicKey: string): Promise<{ swapTransaction: string; lastValidBlockHeight: number }> {
   const r = await queued(() =>

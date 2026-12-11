@@ -5,7 +5,8 @@ import { logger } from 'hono/logger'
 import { bodyLimit } from 'hono/body-limit'
 import { matchBrand, searchBrands, verdict } from './services/fairEngine.js'
 import { detectBrands, visionConfigured } from './services/vision.js'
-import { confirmOrder, OrderError, prepareSwap } from './services/orders.js'
+import { confirmOrder, OrderError, prepareSell, prepareSwap } from './services/orders.js'
+import { getPortfolio } from './services/portfolio.js'
 import { brandProof, marketProof } from './services/proof.js'
 import { market, tokenLogos as tokenLogos_ } from './services/market.js'
 import { pushConfigured, registerPushToken, sendPush } from './services/push.js'
@@ -92,15 +93,22 @@ async function order(c: Context, fn: (body: any) => Promise<unknown>) {
   try {
     return c.json(await fn(body))
   } catch (e) {
-    if (e instanceof OrderError) return c.json({ error: e.message }, e.status)
-    console.error('order failed:', (e as Error).message)
-    return c.json({ error: 'could not prepare the buy, try again' }, 502)
+    if (e instanceof OrderError || e instanceof BasketError) return c.json({ error: e.message }, e.status)
+    console.error(`${c.req.path} failed:`, (e as Error).message)
+    return c.json({ error: 'Something went wrong on our side. Try again.' }, 502)
   }
 }
 app.post('/orders/prepare-swap', async (c) =>
   order(c, async (b) => {
     const out = await prepareSwap(b)
     console.log(`prepare-swap: $${out.amountUsd} -> ${out.symbol}, impact ${out.priceImpactPct.toFixed(3)}%`)
+    return out
+  }),
+)
+app.post('/orders/prepare-sell', async (c) =>
+  order(c, async (b) => {
+    const out = await prepareSell(b)
+    console.log(`prepare-sell: ${out.qtyUi} ${out.symbol} -> $${out.amountUsd.toFixed(2)}, impact ${out.priceImpactPct.toFixed(3)}%`)
     return out
   }),
 )
@@ -179,6 +187,8 @@ app.post('/push/test', async (c) => {
 })
 
 app.get('/history', (c) => sip(c, () => getHistory(c.req.query('wallet'))))
+// Live holdings from chain, priced now, with P/L for trades made here. Reads the RPC, so a second or two.
+app.get('/portfolio', (c) => order(c, () => getPortfolio(requireWallet(c.req.query('wallet')))))
 
 const port = Number(process.env.PORT ?? 8787)
 serve({ fetch: app.fetch, port }, (info) => console.log(`fairshare-server listening on :${info.port}`))

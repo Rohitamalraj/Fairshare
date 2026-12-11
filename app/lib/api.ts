@@ -90,7 +90,52 @@ export type PreparedBuy = {
   slippageBps: number
   route: string[]
 }
-export type OrderStatus = { status: 'PENDING' | 'CONFIRMED' | 'FAILED'; error?: string; qty?: number | null }
+export type OrderStatus = { status: 'PENDING' | 'CONFIRMED' | 'FAILED'; error?: string; qty?: number | null; usd?: number }
+
+export type PreparedSell = {
+  side: 'sell'
+  swapTransaction: string // base64, unsigned
+  lastValidBlockHeight: number
+  rwaId: string
+  brand: string
+  symbol: string
+  issuer: string
+  mint: string
+  qtyUi: number
+  heldUi: number
+  amountUsd: number // USDC you receive, from the live quote
+  pricePerToken: number | null
+  priceImpactPct: number
+  slippageBps: number
+  route: string[]
+}
+
+export type Holding = {
+  rwaId: string
+  brand: string
+  ticker: string | null
+  symbol: string
+  issuer: string
+  mint: string
+  logo: string | null
+  qty: number
+  price: number | null
+  change24hPct: number | null
+  value: number | null
+  cost: number | null
+  pnl: number | null
+  pnlPct: number | null
+  costCoverage: 'full' | 'partial' | 'none'
+}
+export type Activity = { rwaId: string; symbol: string; side: 'buy' | 'sell'; usd: number; qty: number | null; price: number | null; txSig: string; status: string; at: number }
+export type Portfolio = {
+  wallet: string
+  totals: { value: number; cost: number; pnl: number; pnlPct: number | null; realized: number; change24hUsd: number }
+  cash: { usdc: number; sol: number }
+  holdings: Holding[]
+  activity: Activity[]
+  asOf: string
+}
 
 export type SipStatus = 'BOUGHT' | 'BUY_NOW' | 'WAIT' | 'MISSED'
 export type SipItem = {
@@ -185,7 +230,9 @@ async function post<T>(path: string, body: unknown, method = 'POST'): Promise<T>
 export const api = {
   prepareBuy: (wallet: string, mint: string, amountUsd: number) => post<PreparedBuy>('/orders/prepare-swap', { wallet, mint, amountUsd }),
   /** Polls a sent swap; with the buy details the server also records it in the Fair SIP history. */
-  orderStatus: (buy: { signature: string; wallet: string; mint: string; amountUsd: number }) => post<OrderStatus>('/orders/confirm', buy),
+  orderStatus: (o: { signature: string; wallet: string; mint: string; amountUsd: number; side?: 'buy' | 'sell' }) => post<OrderStatus>('/orders/confirm', o),
+  prepareSell: (wallet: string, mint: string, fraction: number) => post<PreparedSell>('/orders/prepare-sell', { wallet, mint, fraction }),
+  portfolio: (wallet: string) => get<Portfolio>(`/portfolio?wallet=${encodeURIComponent(wallet)}`),
   basket: (wallet: string) => get<Basket>(`/basket?wallet=${encodeURIComponent(wallet)}`),
   addToSip: (wallet: string, rwaId: string, weeklyUsd: number) => post<{ ok: true }>('/basket', { wallet, rwaId, weeklyUsd }),
   removeFromSip: (wallet: string, rwaId: string) => post<{ ok: true }>('/basket', { wallet, rwaId }, 'DELETE'),
