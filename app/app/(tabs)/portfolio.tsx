@@ -34,12 +34,17 @@ export default function PortfolioScreen() {
       >
         <FadeIn style={s.titleRow}>
           <Txt v="h1">Portfolio</Txt>
-          {account ? (
-            <Pressy onPress={() => void Share.share({ message: account.address }).catch(() => {})} style={s.addr} accessibilityLabel="Share or copy wallet address">
-              <Ionicons name="wallet-outline" size={14} color={colors.muted} />
-              <Txt v="caption">{short(account.address)}</Txt>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {account ? (
+              <Pressy onPress={() => void Share.share({ message: account.address }).catch(() => {})} style={s.addr} accessibilityLabel="Share or copy wallet address">
+                <Ionicons name="wallet-outline" size={14} color={colors.muted} />
+                <Txt v="caption">{short(account.address)}</Txt>
+              </Pressy>
+            ) : null}
+            <Pressy onPress={() => router.push('/settings')} style={s.gear} accessibilityLabel="Settings">
+              <Ionicons name="settings-outline" size={18} color={colors.text} />
             </Pressy>
-          ) : null}
+          </View>
         </FadeIn>
 
         {!account || !signedIn ? (
@@ -189,6 +194,7 @@ const Cash = ({ k, v, icon, warn }: { k: string; v: string; icon: 'cash-outline'
 const s = StyleSheet.create({
   content: { padding: 16, gap: 12, paddingBottom: TAB_SPACE },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  gear: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.tile, alignItems: 'center', justifyContent: 'center' },
   addr: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.tile, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
   hero: { backgroundColor: colors.raised, borderWidth: 1, borderColor: '#2A2F17', borderRadius: radius.xl, padding: 20, gap: 10 },
   heroIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' },

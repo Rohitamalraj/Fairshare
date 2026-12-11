@@ -1,7 +1,7 @@
 // Floating ink tab bar: Markets · Fair SIP · [Snap] · Insights · Portfolio.
 // The centre Snap button is a raised lime disc that opens the camera.
 import { router, Tabs } from 'expo-router'
-import React, { ComponentProps } from 'react'
+import React, { ComponentProps, useEffect } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { IconName, Ionicons, Pressy } from '@/components/ui'
@@ -9,6 +9,8 @@ import { colors, fonts } from '@/constants/theme'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { usePushBridge } from '@/lib/push'
 import { useSession } from '@/components/session-provider'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { ONBOARDED_KEY } from '@/lib/onboarding'
 
 type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0]
 
@@ -64,6 +66,12 @@ export default function TabsLayout() {
   const { account } = useSeekerWallet()
   const { signedIn } = useSession()
   usePushBridge(signedIn ? account?.address : undefined)
+  // First launch: show the welcome once.
+  useEffect(() => {
+    void AsyncStorage.getItem(ONBOARDED_KEY).then((v) => {
+      if (!v) router.push('/welcome')
+    })
+  }, [])
   return (
     <Tabs tabBar={(p) => <TabBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
       <Tabs.Screen name="index" />

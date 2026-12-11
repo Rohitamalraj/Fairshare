@@ -50,6 +50,8 @@ export default function RootLayout() {
         <Stack.Screen name="verdict/[rwaId]" options={{ title: '' }} />
         <Stack.Screen name="proof/[rwaId]" options={{ title: '' }} />
         <Stack.Screen name="holding/[mint]" options={{ title: '' }} />
+        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
       </Stack>
       <StatusBar style="light" />
     </AppProviders>
