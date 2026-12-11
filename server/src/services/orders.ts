@@ -58,6 +58,28 @@ async function balances(wallet: string) {
 
 const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']
 
+// Token-2022 "scaled UI amount": issuers such as xStocks pay dividends by raising a multiplier instead of minting.
+// The RPC reports raw/10^decimals, so share counts must be multiplied to match what wallets and explorers show.
+const multCache = new Map<string, { m: number; at: number }>()
+export async function uiMultiplier(mint: string): Promise<number> {
+  const hit = multCache.get(mint)
+  if (hit && Date.now() - hit.at < 10 * 60_000) return hit.m
+  let m = 1
+  try {
+    const info: any = await rpc('getAccountInfo', [mint, { encoding: 'jsonParsed' }])
+    const ext = (info?.value?.data?.parsed?.info?.extensions ?? []).find((e: any) => e.extension === 'scaledUiAmountConfig')?.state
+    if (ext) {
+      const switched = Date.now() / 1000 >= Number(ext.newMultiplierEffectiveTimestamp ?? Infinity)
+      const v = Number(switched ? ext.newMultiplier : ext.multiplier)
+      if (v > 0 && Number.isFinite(v)) m = v
+    }
+  } catch {
+    return hit?.m ?? 1 // RPC hiccup: keep the last known value rather than caching a wrong 1
+  }
+  multCache.set(mint, { m, at: Date.now() })
+  return m
+}
+
 /** Every token the wallet holds (both token programs), keyed by mint, with the exact raw amount. */
 export async function tokenAccounts(wallet: string): Promise<Map<string, { raw: bigint; ui: number; decimals: number }>> {
   const lists = await Promise.all(
@@ -72,6 +94,8 @@ export async function tokenAccounts(wallet: string): Promise<Map<string, { raw: 
     const raw = BigInt(amt.amount ?? '0') + (prev?.raw ?? 0n)
     out.set(info.mint, { raw, ui: Number(raw) / 10 ** amt.decimals, decimals: amt.decimals })
   }
+  // Only Fairshare's stock tokens get the multiplier (one cached mint read each); other tokens stay as reported.
+  await Promise.all([...out].filter(([m]) => findToken(m)).map(async ([m, v]) => { v.ui *= await uiMultiplier(m) }))
   return out
 }
 
@@ -108,7 +132,7 @@ export async function prepareSell(input: { wallet?: unknown; mint?: unknown; fra
   if (q.quote.priceImpactPct > DEFAULTS.trapImpactPct)
     throw new OrderError(`Price impact is ${q.quote.priceImpactPct.toFixed(1)}%. Sell a smaller share, or wait for the US market to open.`, 409)
 
-  const qtyUi = Number(raw) / 10 ** h.decimals
+  const qtyUi = (Number(raw) / 10 ** h.decimals) * (await uiMultiplier(mint))
   const tx = await buildSwap(q.quote.raw, wallet)
   return {
     side: 'sell' as const,
@@ -151,7 +175,7 @@ export async function prepareSwap(input: { wallet?: unknown; mint?: unknown; amo
     throw new OrderError(`Price impact is ${q.quote.priceImpactPct.toFixed(1)}%. Fairshare blocks buys above ${DEFAULTS.trapImpactPct}%.`, 409)
 
   const decimals = await mintDecimals(mint, found.token.decimals)
-  const outUi = Number(q.quote.outAmount) / 10 ** decimals
+  const outUi = (Number(q.quote.outAmount) / 10 ** decimals) * (await uiMultiplier(mint))
   const tx = await buildSwap(q.quote.raw, wallet)
   return {
     side: 'buy' as const,
@@ -180,7 +204,7 @@ async function balanceDelta(sig: string, wallet: string, mint: string): Promise<
       .filter((b) => b.owner === wallet && b.mint === m)
       .reduce((s, b) => s + Number(b.uiTokenAmount?.uiAmountString ?? b.uiTokenAmount?.uiAmount ?? 0), 0)
   const d = (m: string) => sum(tx.meta.postTokenBalances, m) - sum(tx.meta.preTokenBalances, m)
-  return { token: d(mint), usdc: d(USDC) }
+  return { token: d(mint) * (await uiMultiplier(mint)), usdc: d(USDC) }
 }
 
 /**
