@@ -11,6 +11,8 @@ import { colors, TAB_SPACE } from '@/constants/theme'
 import { Logo, useMarket } from '@/components/market'
 import { api, SipItem, SipStatus } from '@/lib/api'
 import { enablePush, pushPermission } from '@/lib/push'
+import { useSession } from '@/components/session-provider'
+import { SignInCard } from '@/components/sign-in-card'
 
 /** Fair-price alerts: asks for notification permission, registers this phone, then offers a test alert. */
 function AlertsCard({ wallet }: { wallet: string }) {
@@ -63,11 +65,12 @@ const localTime = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 export default function SipScreen() {
-  const { account, connect } = useSeekerWallet()
+  const { account } = useSeekerWallet()
+  const { signedIn } = useSession()
   const wallet = account?.address
   const qc = useQueryClient()
-  const basket = useQuery({ queryKey: ['basket', wallet], queryFn: () => api.basket(wallet!), enabled: !!wallet })
-  const history = useQuery({ queryKey: ['history', wallet], queryFn: () => api.history(wallet!), enabled: !!wallet })
+  const basket = useQuery({ queryKey: ['basket', wallet], queryFn: () => api.basket(wallet!), enabled: signedIn })
+  const history = useQuery({ queryKey: ['history', wallet], queryFn: () => api.history(wallet!), enabled: signedIn })
   const remove = useMutation({
     mutationFn: (rwaId: string) => api.removeFromSip(wallet!, rwaId),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['basket'] }),
@@ -102,19 +105,8 @@ export default function SipScreen() {
           <Txt v="muted">Your weekly plan, bought only at fair prices.</Txt>
         </FadeIn>
 
-        {!wallet ? (
-          <Card index={1} style={s.empty}>
-            <View style={s.bigIcon}>
-              <Ionicons name="repeat" size={28} color={colors.primaryDeep} />
-            </View>
-            <Txt v="h2" style={{ textAlign: 'center' }}>
-              Build a weekly habit
-            </Txt>
-            <Txt v="muted" style={{ textAlign: 'center' }}>
-              Connect your wallet to plan weekly buys of the brands you use.
-            </Txt>
-            <Button title="Connect wallet" icon="wallet-outline" onPress={() => void connect().catch(() => {})} style={{ alignSelf: 'stretch' }} />
-          </Card>
+        {!signedIn || !wallet ? (
+          <SignInCard title="Build a weekly habit" body="Plan weekly buys of the brands you use. Fairshare buys only when the price is fair, and you approve each one." />
         ) : basket.isLoading ? (
           <Loading text="Checking this week’s prices…" />
         ) : basket.isError ? (

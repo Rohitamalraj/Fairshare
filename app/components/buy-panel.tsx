@@ -6,6 +6,7 @@ import * as Haptics from 'expo-haptics'
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native'
 import { Button, Card, FadeIn, Ionicons, Pressy, Txt } from '@/components/ui'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { useSession } from '@/components/session-provider'
 import { colors, radius } from '@/constants/theme'
 import { api, PreparedBuy, Verdict } from '@/lib/api'
 import { fmtTokens, QUOTE_MAX_AGE_MS, signSwap, waitForConfirm, walletMessage } from '@/lib/trade'
@@ -20,7 +21,8 @@ type Step =
   | { kind: 'error'; message: string; sig?: string }
 
 export function BuyPanel({ v }: { v: Verdict }) {
-  const { account, connect, signAndSendSerialized } = useSeekerWallet()
+  const { account, signAndSendSerialized } = useSeekerWallet()
+  const { signedIn, signIn } = useSession()
   const queryClient = useQueryClient()
   const [step, setStep] = useState<Step>({ kind: 'idle' })
   const best = v.tokens.find((t) => t.mint === v.verdict.recommendedMint)
@@ -72,17 +74,16 @@ export function BuyPanel({ v }: { v: Verdict }) {
 
   return (
     <Card index={1}>
-      {!account ? (
+      {!account || !signedIn ? (
         <>
           <Txt v="h2">Buy {best.symbol}</Txt>
-          <Txt v="muted">Connect a wallet to buy. You review every detail before anything is signed.</Txt>
+          <Txt v="muted">{account ? 'Sign in with your wallet to buy.' : 'Connect a wallet to buy.'} You review every detail before anything is signed.</Txt>
           <Button
-            title="Connect wallet"
-            icon="wallet-outline"
+            title={account ? 'Sign in to buy' : 'Connect wallet'}
+            icon={account ? 'shield-checkmark' : 'wallet-outline'}
             onPress={() => {
               setStep({ kind: 'idle' })
-              connect().catch((e) => {
-                console.warn('wallet connect failed', e)
+              signIn().catch((e) => {
                 const message = walletMessage(e)
                 if (message) setStep({ kind: 'error', message })
               })

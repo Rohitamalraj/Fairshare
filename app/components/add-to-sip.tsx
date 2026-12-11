@@ -5,6 +5,7 @@ import { router } from 'expo-router'
 import React from 'react'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { useSession } from '@/components/session-provider'
 import { Card, Ionicons, Pills, Pressy, Txt } from '@/components/ui'
 import { colors } from '@/constants/theme'
 import { api } from '@/lib/api'
@@ -13,9 +14,10 @@ const WEEKLY = [5, 10, 20, 50]
 
 export function AddToSip({ rwaId, brand }: { rwaId: string; brand: string }) {
   const { account } = useSeekerWallet()
+  const { signedIn } = useSession()
   const qc = useQueryClient()
   const wallet = account?.address
-  const basket = useQuery({ queryKey: ['basket', wallet], queryFn: () => api.basket(wallet!), enabled: !!wallet, staleTime: 30_000 })
+  const basket = useQuery({ queryKey: ['basket', wallet], queryFn: () => api.basket(wallet!), enabled: signedIn, staleTime: 30_000 })
   const current = basket.data?.items.find((i) => i.rwaId === rwaId)
   const add = useMutation({
     mutationFn: (weeklyUsd: number) => api.addToSip(wallet!, rwaId, weeklyUsd),
@@ -25,7 +27,7 @@ export function AddToSip({ rwaId, brand }: { rwaId: string; brand: string }) {
     },
   })
 
-  if (!wallet) return null // the Buy box above already offers "Connect wallet"
+  if (!wallet || !signedIn) return null // the Buy box above offers sign-in
 
   return (
     <Card index={2}>

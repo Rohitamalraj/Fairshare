@@ -34,13 +34,32 @@ export type Verdict = {
   attribution: string
 }
 
+// Session token from Sign-In With Solana, attached to every request. Set by the session provider.
+let sessionToken: string | null = null
+let onUnauthorized: (() => void) | null = null
+export function setSessionToken(token: string | null, onExpired?: () => void) {
+  sessionToken = token
+  onUnauthorized = onExpired ?? null
+}
+const authHeaders = (): Record<string, string> => (sessionToken ? { authorization: `Bearer ${sessionToken}` } : {})
+
+/** The server wants a signed-in wallet (no session, or it expired). */
+export class SignInRequired extends Error {}
+function fail(status: number, body: { error?: string }): never {
+  if (status === 401) {
+    onUnauthorized?.()
+    throw new SignInRequired(body.error ?? 'Sign in with your wallet first.')
+  }
+  throw new Error(body.error ?? `Server error ${status}`)
+}
+
 async function get<T>(path: string): Promise<T> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 60_000)
   try {
-    const r = await fetch(API_BASE + path, { signal: ctrl.signal })
+    const r = await fetch(API_BASE + path, { signal: ctrl.signal, headers: authHeaders() })
     const body = await r.json().catch(() => ({}))
-    if (!r.ok) throw new Error(body.error ?? `Server error ${r.status}`)
+    if (!r.ok) fail(r.status, body)
     return body as T
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw new Error('The server took too long. Try again.')
@@ -218,16 +237,22 @@ export type MarketProof = {
 async function post<T>(path: string, body: unknown, method = 'POST'): Promise<T> {
   const r = await fetch(API_BASE + path, {
     method,
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...authHeaders() },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(45_000),
   })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(j.error ?? `Server error ${r.status}`)
+  if (!r.ok) fail(r.status, j)
   return j as T
 }
 
+export type SignInChallenge = { nonce: string; statement: string; issuedAt: string; expirationTime: string; domain?: string }
+
 export const api = {
+  authNonce: () => post<SignInChallenge>('/auth/nonce', {}),
+  authVerify: (b: { address: string; signedMessage: string; signature: string }) => post<{ token: string; wallet: string; expiresAt: string }>('/auth/verify', b),
+  signOut: () => post<{ ok: true }>('/auth/signout', {}),
+  setSchedule: (buyDow: number, buyTimeUtc: string) => post<{ ok: true }>('/basket/schedule', { buyDow, buyTimeUtc }, 'PATCH'),
   prepareBuy: (wallet: string, mint: string, amountUsd: number) => post<PreparedBuy>('/orders/prepare-swap', { wallet, mint, amountUsd }),
   /** Polls a sent swap; with the buy details the server also records it in the Fair SIP history. */
   orderStatus: (o: { signature: string; wallet: string; mint: string; amountUsd: number; side?: 'buy' | 'sell' }) => post<OrderStatus>('/orders/confirm', o),

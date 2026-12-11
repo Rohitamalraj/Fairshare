@@ -8,6 +8,8 @@ import { ActivityIndicator, Linking, ScrollView, StyleSheet, View } from 'react-
 import { Attribution } from '@/components/attribution'
 import { Change, Logo } from '@/components/market'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { useSession } from '@/components/session-provider'
+import { SignInCard } from '@/components/sign-in-card'
 import { Button, Card, ErrorNote, FadeIn, Ionicons, Loading, Pills, Pressy, Txt } from '@/components/ui'
 import { colors, radius } from '@/constants/theme'
 import { api, Holding, PreparedSell } from '@/lib/api'
@@ -17,8 +19,9 @@ import { fmtTokens, QUOTE_MAX_AGE_MS, signSwap, waitForConfirm } from '@/lib/tra
 export default function HoldingScreen() {
   const { mint } = useLocalSearchParams<{ mint: string }>()
   const { account } = useSeekerWallet()
+  const { signedIn } = useSession()
   const wallet = account?.address
-  const p = useQuery({ queryKey: ['portfolio', wallet], queryFn: () => api.portfolio(wallet!), enabled: !!wallet })
+  const p = useQuery({ queryKey: ['portfolio', wallet], queryFn: () => api.portfolio(wallet!), enabled: signedIn })
   const h = p.data?.holdings.find((x) => x.mint === mint)
   const activity = p.data?.activity.filter((a) => h && a.symbol === h.symbol) ?? []
 
@@ -26,8 +29,8 @@ export default function HoldingScreen() {
     <>
       <Stack.Screen options={{ title: h?.brand ?? 'Holding' }} />
       <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={s.content}>
-        {!wallet ? (
-          <ErrorNote message="Connect your wallet in Portfolio to see this holding." />
+        {!wallet || !signedIn ? (
+          <SignInCard body="Sign in to see this holding and sell it." />
         ) : p.isLoading ? (
           <Loading blocks={3} />
         ) : p.isError ? (

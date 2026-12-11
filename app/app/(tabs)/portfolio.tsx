@@ -8,6 +8,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Attribution } from '@/components/attribution'
 import { Change, Logo } from '@/components/market'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { useSession } from '@/components/session-provider'
+import { SignInCard } from '@/components/sign-in-card'
 import { Button, Card, ErrorNote, FadeIn, Ionicons, Loading, Pressy, Txt } from '@/components/ui'
 import { colors, radius, TAB_SPACE } from '@/constants/theme'
 import { api } from '@/lib/api'
@@ -18,9 +20,10 @@ const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`
 const signed = (x: number) => `${x >= 0 ? '+' : '−'}${money(Math.abs(x))}`
 
 export default function PortfolioScreen() {
-  const { account, connect, disconnect } = useSeekerWallet()
+  const { account } = useSeekerWallet()
+  const { signedIn, signOut } = useSession()
   const wallet = account?.address
-  const p = useQuery({ queryKey: ['portfolio', wallet], queryFn: () => api.portfolio(wallet!), enabled: !!wallet, refetchInterval: 60_000 })
+  const p = useQuery({ queryKey: ['portfolio', wallet], queryFn: () => api.portfolio(wallet!), enabled: signedIn, refetchInterval: 60_000 })
   const t = p.data?.totals
 
   return (
@@ -39,16 +42,9 @@ export default function PortfolioScreen() {
           ) : null}
         </FadeIn>
 
-        {!account ? (
+        {!account || !signedIn ? (
           <FadeIn delay={60}>
-            <View style={s.hero}>
-              <View style={s.heroIcon}>
-                <Ionicons name="wallet" size={22} color={colors.ink} />
-              </View>
-              <Txt v="h2">Connect your wallet</Txt>
-              <Txt v="muted">See every tokenized stock you own, what it's worth right now, and your profit or loss.</Txt>
-              <Button title="Connect wallet" icon="wallet-outline" onPress={() => void connect().catch(() => {})} />
-            </View>
+            <SignInCard body="See every tokenized stock you own, what it's worth right now, and your profit or loss." />
           </FadeIn>
         ) : p.isLoading ? (
           <Loading blocks={3} />
@@ -150,7 +146,7 @@ export default function PortfolioScreen() {
               onPress={() =>
                 Alert.alert('Disconnect wallet?', 'You can reconnect any time.', [
                   { text: 'Cancel', style: 'cancel' },
-                  { text: 'Disconnect', style: 'destructive', onPress: () => void disconnect() },
+                  { text: 'Disconnect', style: 'destructive', onPress: () => void signOut() },
                 ])
               }
               style={s.disconnect}

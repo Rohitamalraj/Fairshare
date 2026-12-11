@@ -109,6 +109,18 @@ export function removeItem(body: { wallet?: unknown; rwaId?: unknown }) {
   return { ok: true }
 }
 
+/** Weekly buy day and time (UTC). The app converts from the user's local time before sending. */
+export function setSchedule(body: { wallet?: unknown; buyDow?: unknown; buyTimeUtc?: unknown }) {
+  const wallet = requireWallet(body.wallet)
+  const dow = Number(body.buyDow)
+  const time = String(body.buyTimeUtc ?? '')
+  if (!Number.isInteger(dow) || dow < 0 || dow > 6) throw new BasketError('buyDow must be 0 (Sunday) to 6 (Saturday)')
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new BasketError('buyTimeUtc must be HH:MM')
+  user(wallet)
+  db.prepare('UPDATE users SET buy_dow = ?, buy_time_utc = ? WHERE wallet = ?').run(dow, time, wallet)
+  return { ok: true, buyDow: dow, buyTimeUtc: time }
+}
+
 /** Confirmed buys grouped by token, plus the most recent buys. */
 export function getHistory(walletIn: unknown) {
   const wallet = requireWallet(walletIn)

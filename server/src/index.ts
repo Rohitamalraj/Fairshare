@@ -11,7 +11,8 @@ import { brandProof, marketProof } from './services/proof.js'
 import { market, tokenLogos as tokenLogos_ } from './services/market.js'
 import { pushConfigured, registerPushToken, sendPush } from './services/push.js'
 import { startScheduler } from './jobs/scheduler.js'
-import { requireWallet, BasketError, getBasket, getHistory, removeItem, upsertItem } from './services/basket.js'
+import { AuthError, issueNonce, sessionWallet, signOut, verifySignIn } from './services/auth.js'
+import { BasketError, getBasket, getHistory, removeItem, setSchedule, upsertItem } from './services/basket.js'
 
 const app = new Hono()
 app.use(logger())
@@ -93,7 +94,7 @@ async function order(c: Context, fn: (body: any) => Promise<unknown>) {
   try {
     return c.json(await fn(body))
   } catch (e) {
-    if (e instanceof OrderError || e instanceof BasketError) return c.json({ error: e.message }, e.status)
+    if (e instanceof OrderError || e instanceof BasketError || e instanceof AuthError) return c.json({ error: e.message }, e.status)
     console.error(`${c.req.path} failed:`, (e as Error).message)
     return c.json({ error: 'Something went wrong on our side. Try again.' }, 502)
   }
@@ -112,26 +113,60 @@ app.post('/orders/prepare-sell', async (c) =>
     return out
   }),
 )
-app.post('/orders/confirm', async (c) => order(c, confirmOrder))
+// Sign-In With Solana: nonce → wallet signs → session token. Routes below that touch a user's data use the
+// session's wallet, never a wallet named in the request.
+app.post('/auth/nonce', (c) => c.json(issueNonce()))
+app.post('/auth/verify', async (c) => {
+  const b: any = await c.req.json().catch(() => ({}))
+  try {
+    return c.json(verifySignIn(b))
+  } catch (e) {
+    if (e instanceof AuthError) return c.json({ error: e.message }, e.status)
+    console.error('auth verify failed:', (e as Error).message)
+    return c.json({ error: 'could not verify the sign-in, try again' }, 400)
+  }
+})
+app.post('/auth/signout', (c) => {
+  signOut(c.req.header('authorization'))
+  return c.json({ ok: true })
+})
+function me(c: Context): string {
+  const w = sessionWallet(c.req.header('authorization'))
+  if (!w) throw new AuthError('Sign in with your wallet first.')
+  return w
+}
+
+// Recording a trade in someone's history needs their session; anyone may still poll a signature's status.
+app.post('/orders/confirm', async (c) =>
+  order(c, (b) => {
+    const w = sessionWallet(c.req.header('authorization'))
+    return confirmOrder(w && b.wallet === w ? b : { ...b, wallet: undefined })
+  }),
+)
 
 // Weekly Fair SIP basket. GET runs a live verdict per item, so it can take a few seconds.
 async function sip(c: Context, fn: () => unknown) {
   try {
     return c.json(await fn())
   } catch (e) {
+    if (e instanceof AuthError) return c.json({ error: e.message }, e.status)
     if (e instanceof BasketError) return c.json({ error: e.message }, e.status)
     console.error('basket failed:', (e as Error).message)
     return c.json({ error: 'could not load your Fair SIP, try again' }, 502)
   }
 }
-app.get('/basket', (c) => sip(c, () => getBasket(c.req.query('wallet'))))
+app.get('/basket', (c) => sip(c, () => getBasket(me(c))))
 app.post('/basket', async (c) => {
   const body: any = await c.req.json().catch(() => ({}))
-  return sip(c, () => upsertItem(body))
+  return sip(c, () => upsertItem({ ...body, wallet: me(c) }))
 })
 app.delete('/basket', async (c) => {
   const body: any = await c.req.json().catch(() => ({}))
-  return sip(c, () => removeItem(body))
+  return sip(c, () => removeItem({ ...body, wallet: me(c) }))
+})
+app.patch('/basket/schedule', async (c) => {
+  const body: any = await c.req.json().catch(() => ({}))
+  return sip(c, () => setSchedule({ ...body, wallet: me(c) }))
 })
 // Market overview: logos, prices, 24 h change and 7-day sparklines for every brand (one cached CoinGecko call).
 app.get('/market', async (c) => {
@@ -160,16 +195,17 @@ app.get('/proof/:rwaId', async (c) => {
 app.post('/push/register', async (c) => {
   const b: any = await c.req.json().catch(() => ({}))
   try {
-    registerPushToken(requireWallet(b.wallet), b.token)
+    registerPushToken(me(c), b.token)
     return c.json({ ok: true, enabled: pushConfigured() })
   } catch (e) {
+    if (e instanceof AuthError) return c.json({ error: e.message }, e.status)
     return c.json({ error: (e as Error).message }, 400)
   }
 })
 app.post('/push/test', async (c) => {
   const b: any = await c.req.json().catch(() => ({}))
   try {
-    const wallet = requireWallet(b.wallet)
+    const wallet = me(c)
     if (!pushConfigured()) return c.json({ error: 'push is not configured on this server' }, 503)
     const basket = await getBasket(wallet)
     const i = basket.items.find((x) => x.status === 'BUY_NOW') ?? basket.items[0]
@@ -181,14 +217,15 @@ app.post('/push/test', async (c) => {
     )
     return ok ? c.json({ ok: true }) : c.json({ error: 'no push token for this wallet yet; open the app and allow notifications' }, 409)
   } catch (e) {
+    if (e instanceof AuthError) return c.json({ error: e.message }, e.status)
     console.error('push test failed:', (e as Error).message)
     return c.json({ error: 'could not send the test notification' }, 502)
   }
 })
 
-app.get('/history', (c) => sip(c, () => getHistory(c.req.query('wallet'))))
+app.get('/history', (c) => sip(c, () => getHistory(me(c))))
 // Live holdings from chain, priced now, with P/L for trades made here. Reads the RPC, so a second or two.
-app.get('/portfolio', (c) => order(c, () => getPortfolio(requireWallet(c.req.query('wallet')))))
+app.get('/portfolio', (c) => order(c, async () => getPortfolio(me(c))))
 
 const port = Number(process.env.PORT ?? 8787)
 serve({ fetch: app.fetch, port }, (info) => console.log(`fairshare-server listening on :${info.port}`))
