@@ -25,10 +25,13 @@ Fairshare does that homework for you before every buy, and shows its working.
 |---|---|
 | **Snap** | Photo → brand → company → its tokens on Solana. Works on products and logos. If the company isn't tokenized yet, it says so and suggests similar companies that are. |
 | **Fair-price verdict** | For your amount, compares every token for that company using live Jupiter quotes: price impact, premium over the real share price, and whether the US market is open. Result: *Fair*, *Caution* or *Avoid*, in plain words. |
-| **One-tap buy** | The server prepares a Jupiter swap from USDC; your wallet signs it through Mobile Wallet Adapter. Fairshare never holds keys or funds. |
+| **Buy and sell** | The server prepares a Jupiter swap (USDC in or out); your wallet signs it through Seeker Connect. Sell 25%, 50%, 75% or all of a holding, with the same price-impact guard as buying. Fairshare never holds keys or funds. |
+| **Live portfolio** | Every tokenized stock in your wallet, read from Solana (not just what you bought here), valued at live prices, with today's change, average-cost profit and loss, realised gains from sales, and your USDC and SOL balances. |
 | **Weekly Fair SIP** | A small weekly plan across brands you like. Each week, it waits for a fair moment for each brand and **sends a push notification** when it's time; tapping it opens the buy with the amount filled in. |
 | **Proof** | For every brand, what the wrong token would cost you at $5, $50 and $500, from live quotes, not estimates. |
 | **Markets** | Prices, 24h moves and 7-day charts for every tokenized stock we cover, with real company logos. |
+| **Sign in with Solana** | One wallet prompt connects and proves the wallet is yours. Your Fair SIP, portfolio history and alerts are tied to that signed session. |
+| **Settings and onboarding** | Pick your weekly buy day and time, manage alerts, sign out. A first-run welcome explains the app and asks you to confirm tokenized stocks are allowed where you live. |
 
 ## How it fits together
 
@@ -39,8 +42,10 @@ Fairshare does that homework for you before every buy, and shows its working.
  │                               │           │   OpenRouter fallback chain)    │
  │ Verdict, Proof, Markets ◀─────┼── JSON ───│ Fair engine: Jupiter quotes,    │
  │                               │           │   Coingecko prices, market hrs  │
- │ Buy: sign with your wallet    │           │ Orders: unsigned Jupiter swap,  │
- │   (Mobile Wallet Adapter) ────┼── sig ───▶│   confirm on-chain              │
+ │ Buy / sell: your wallet signs │           │ Orders: unsigned Jupiter swap,  │
+ │   (Seeker Connect) ───────────┼── sig ───▶│   amounts read back from chain  │
+ │ Sign in with Solana ──────────┼── SIWS ──▶│ Sessions: ed25519 check, nonce  │
+ │ Portfolio ◀───────────────────┼── JSON ───│ Holdings from chain + P/L       │
  │                               │           │ Fair SIP: SQLite + scheduler    │
  │ Push alerts ◀─────────────────┼── FCM ────│   → Firebase Cloud Messaging    │
  └───────────────────────────────┘           └────────────────────────────────┘
@@ -48,6 +53,7 @@ Fairshare does that homework for you before every buy, and shows its working.
 
 - **The wallet stays yours.** The API only ever returns an *unsigned* transaction. Signing and sending happen in your wallet app.
 - **No keys in the app.** Every API key lives on the server.
+- **Your data needs your signature.** Routes that read or change your plan, history or alerts use the wallet from your signed session, never a wallet named in the request.
 
 ## Running it locally
 
@@ -58,6 +64,7 @@ cd server
 cp .env.example .env      # fill in your own keys
 npm install
 npm run dev               # http://localhost:8787
+npm test                  # 23 tests: sign-in, verdict rules, P/L, Fair SIP week, order guards
 ```
 
 You need, at minimum, a Coingecko key, a Solana RPC URL, and one vision key (Groq, Gemini or OpenRouter all work on free tiers). Push alerts need a Firebase service-account key (see `.env.example`).
@@ -76,13 +83,15 @@ To point the app at a deployed server, set `EXPO_PUBLIC_API_BASE_URL` in `app/.e
 
 ## Deploying the API
 
-`server/Dockerfile` builds the API. Set the same variables as `.env.example` on your host, and put the Firebase key in `FIREBASE_SERVICE_ACCOUNT_JSON`. Mount a persistent disk at `/data` so Fair SIP plans survive restarts.
+`server/Dockerfile` builds the API. Set the same variables as `.env.example` on your host, and put the Firebase key in `FIREBASE_SERVICE_ACCOUNT_JSON`. Mount a persistent disk at `/data` so Fair SIP plans survive restarts. Set `APP_DOMAIN` to the API's host so sign-in messages are bound to it.
 
 ## Honest limits
 
-- Fair SIP plans are tied to a wallet address, but the server doesn't yet verify you own that address with a signature.
 - Some issuers' tokens (for example Ondo's) only trade on the issuer's own platform; Fairshare marks them as having no market instead of guessing a price.
 - Savings shown in the app always come from live quotes for your amount. If there is nothing to save, it says so.
+- Profit and loss covers trades made through Fairshare. Tokens that arrived in your wallet some other way show their value but no cost.
+- Fair SIP never buys on its own: Solana needs your signature for every trade, so it alerts you and you approve.
+- Tokenized stocks are issued under their issuers' terms, which exclude US persons and some countries.
 
 ## Built with
 

@@ -230,3 +230,6 @@ app.get('/portfolio', (c) => order(c, async () => getPortfolio(me(c))))
 const port = Number(process.env.PORT ?? 8787)
 serve({ fetch: app.fetch, port }, (info) => console.log(`fairshare-server listening on :${info.port}`))
 startScheduler()
+// Insights: compute the market-wide proof right after boot and refresh it before it goes stale, so no user waits.
+setTimeout(() => marketProof(), 5_000)
+setInterval(() => marketProof(), 25 * 60_000)
