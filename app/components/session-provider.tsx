@@ -5,7 +5,7 @@ import { getBase64Decoder } from '@solana/kit'
 import { useQueryClient } from '@tanstack/react-query'
 import React, { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { api, setSessionToken } from '@/lib/api'
+import { api, setSessionToken, type SignInChallenge } from '@/lib/api'
 
 const KEY = (wallet: string) => `fairshare.session.${wallet}`
 const b64 = (bytes: Uint8Array) => getBase64Decoder().decode(bytes)
@@ -55,9 +55,49 @@ export function SessionProvider({ children }: PropsWithChildren) {
     }
   }, [address, forget])
 
+  const signInByMessage = useCallback(
+    async (c: SignInChallenge) => {
+      let acct = wallet.account
+      try {
+        if (!acct) acct = await wallet.connect()
+      } catch (e) {
+        console.warn('[signIn] plain connect failed', (e as { code?: string })?.code, (e as Error)?.message)
+        if ((e as { code?: string })?.code === 'cancelled') return null
+        throw e
+      }
+      const uri = wallet.identity.uri
+      const domain = c.domain ?? new URL(uri).host
+      const text = [
+        `${domain} wants you to sign in with your Solana account:`,
+        acct.address,
+        '',
+        c.statement,
+        '',
+        `URI: ${uri}`,
+        'Version: 1',
+        `Chain ID: ${wallet.chain.replace(/^solana:/, '')}`,
+        `Nonce: ${c.nonce}`,
+        `Issued At: ${c.issuedAt}`,
+        `Expiration Time: ${c.expirationTime}`,
+      ].join('\n')
+      const message = new TextEncoder().encode(text)
+      let signed: Uint8Array
+      try {
+        signed = await wallet.signMessages(message, acct.address)
+      } catch (e) {
+        if ((e as { code?: string })?.code === 'cancelled') return null
+        throw e
+      }
+      // Wallets return either the bare 64-byte signature or message+signature.
+      const signature = signed.length === 64 ? signed : signed.slice(signed.length - 64)
+      return { address: acct.address, signedMessage: message, signature }
+    },
+    [wallet],
+  )
+
   const signIn = useCallback(async () => {
     const c = await api.authNonce()
-    let r
+    let r: { address: string; signedMessage: Uint8Array; signature: Uint8Array } | null
     try {
       r = await wallet.signIn({
         ...(address ? { address } : {}),
@@ -71,8 +111,13 @@ export function SessionProvider({ children }: PropsWithChildren) {
         version: '1',
       })
     } catch (e) {
-      if ((e as { code?: string })?.code === 'cancelled') return false
-      throw e
+      const code = (e as { code?: string })?.code
+      if (code === 'cancelled') return false
+      if (code !== 'authorization-declined') throw e
+      // Some wallets (Solflare among them) reject the combined connect+sign-in request.
+      // Fall back to a plain connect, then sign the same Sign-In-With-Solana text as a message.
+      r = await signInByMessage(c)
+      if (!r) return false
     }
     const s = await api.authVerify({ address: r.address, signedMessage: b64(r.signedMessage), signature: b64(r.signature) })
     await AsyncStorage.setItem(KEY(s.wallet), s.token)
@@ -81,7 +126,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
     // Everything personal was fetched without a session; load it again.
     for (const key of ['basket', 'portfolio', 'history']) void qc.invalidateQueries({ queryKey: [key] })
     return true
-  }, [address, forget, qc, wallet])
+  }, [address, forget, qc, signInByMessage, wallet])
 
   const signOut = useCallback(async () => {
     await api.signOut().catch(() => {})

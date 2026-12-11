@@ -37,7 +37,7 @@ export interface SeekerWalletContextValue {
   /** Signs and sends an already-built transaction (e.g. a Jupiter swap); returns the base58 signature. */
   signAndSendSerialized: (transaction: Uint8Array) => Promise<string>
   signIn: (payload?: SeekerSignInPayload) => Promise<SeekerSignInResult>
-  signMessages: (message: Uint8Array) => Promise<Uint8Array>
+  signMessages: (message: Uint8Array, address?: SeekerWalletAccount['address']) => Promise<Uint8Array>
 }
 
 const SeekerWalletContext = createContext<SeekerWalletContextValue>({} as SeekerWalletContextValue)
@@ -121,8 +121,9 @@ export function SeekerWalletProvider({
         await setAuthorization(await client.restore())
         return result
       },
-      async signMessages(message) {
-        const { address } = connected()
+      async signMessages(message, as) {
+        // `as` lets a caller sign right after connect(), before this closure sees the new account.
+        const address = as ?? connected().address
         const [signed] = await (await seeker()).signMessages([address], [message])
         return signed
       },
