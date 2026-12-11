@@ -19,6 +19,14 @@ Tokenized stocks on Solana are real, but buying one is a trap for a normal perso
 
 Fairshare does that homework for you before every buy, and shows its working.
 
+**Measured, not claimed.** A live scan on 11 Dec 2026 priced a $50 buy of every token Fairshare covers (181 tokens, 94 companies, 6 issuers) with real Jupiter quotes:
+
+- **20 companies have a trap token**: buying $50 of the wrong version loses **$17 on average** to price impact. Bitmine's Ondo token loses the full $50. Johnson & Johnson's xStocks token loses $42.66 while Backpack's costs $0.41. Microsoft's Ondo token loses $26.45 while xStocks costs nothing.
+- **59 tokens can't be bought at all** through Jupiter right now.
+- **81 of 94 companies** have at least one token you can buy fairly today, and Fairshare points to it.
+
+Jupiter finds the best route for *one* token. Nothing compared the *different tokens of the same company* until now. The Insights tab recomputes these numbers every 25 minutes.
+
 ## What it does
 
 | | |
@@ -92,6 +100,9 @@ To point the app at a deployed server, set `EXPO_PUBLIC_API_BASE_URL` in `app/.e
 - Profit and loss covers trades made through Fairshare. Tokens that arrived in your wallet some other way show their value but no cost.
 - Fair SIP never buys on its own: Solana needs your signature for every trade, so it alerts you and you approve.
 - Tokenized stocks are issued under their issuers' terms, which exclude US persons and some countries.
+- Pre-IPO tokens (PreStocks, Tessera) are claims on private-company shares, not listed stock. Fairshare labels them, warns, and never recommends one over a listed share.
+- Tested end to end on mainnet (sign-in, a real $1 buy and full sell, portfolio, Fair SIP alert) on an Android phone with **Phantom**. Solflare's scanner currently blocks transactions from unknown apps as "scam site", including this one; its own swap of the same pair passes. Not yet tested on a Seeker device's built-in wallet.
+- The company list is rebuilt from Coingecko with `server/scripts/build-brands.ts`; it keeps only tokens Jupiter can route at the time of the scan.
 
 ## Built with
 
