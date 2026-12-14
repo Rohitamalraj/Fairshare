@@ -34,3 +34,6 @@ test-photos/
 # Firebase service account (server push credentials)
 firebase-service-account*.json
 *-firebase-adminsdk-*.json
+
+# internal product brief (kept locally)
+Fairshare-Development-Brief.md
